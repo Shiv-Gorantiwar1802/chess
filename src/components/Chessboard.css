@@ -1,0 +1,55 @@
+.chessboard {
+  /* As big as fits on the screen, up to 720px. */
+  --board-size: min(94vw, 88vh, 720px);
+  --frame-width: calc(var(--board-size) * 0.02);
+
+  box-sizing: border-box;
+  display: grid;
+  grid-template: repeat(8, minmax(0, 1fr)) / repeat(8, minmax(0, 1fr));
+  width: var(--board-size);
+  height: var(--board-size);
+  border: var(--frame-width) solid var(--board-frame);
+  outline: 2px solid var(--ink);
+
+  /* The front edge of the board, so it looks like it has some thickness. */
+  box-shadow: 0 var(--frame-width) 0 2px var(--board-frame-side);
+}
+
+.square {
+  position: relative;
+}
+
+.square.light {
+  background: var(--light-square);
+  color: #3f5897;
+}
+
+.square.dark {
+  background: var(--dark-square);
+  color: #f4f1e9;
+}
+
+.rank-label,
+.file-label {
+  position: absolute;
+  font-size: clamp(9px, calc(var(--board-size) * 0.02), 14px);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.rank-label {
+  top: 5%;
+  left: 5%;
+}
+
+.file-label {
+  right: 6%;
+  bottom: 5%;
+}
+
+.piece-icon {
+  position: absolute;
+  inset: 4%;
+  width: 92%;
+  height: 92%;
+}
