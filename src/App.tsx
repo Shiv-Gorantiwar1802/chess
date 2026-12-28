@@ -6,6 +6,7 @@ import { EnginePanel } from './components/EnginePanel.tsx'
 import { EvaluationBar } from './components/EvaluationBar.tsx'
 import { ImportExport } from './components/ImportExport.tsx'
 import { MoveList } from './components/MoveList.tsx'
+import { OpeningsPanel } from './components/OpeningsPanel.tsx'
 import { useEngineAnalysis, type EngineSettings } from './engine/useEngineAnalysis.ts'
 import { useKeyboardShortcuts } from './useKeyboardShortcuts.ts'
 import './App.css'
@@ -15,6 +16,7 @@ const DEFAULT_ENGINE_SETTINGS: EngineSettings = { depth: 18, lineCount: 3 }
 export default function App() {
   const game = useChessGame()
   const [isFlipped, setIsFlipped] = useState(false)
+  const [openTab, setOpenTab] = useState<'moves' | 'openings'>('moves')
   const [boardKey, setBoardKey] = useState(0)
   const [engineSettings, setEngineSettings] = useState(DEFAULT_ENGINE_SETTINGS)
   const isGameOver = game.result !== undefined
@@ -40,6 +42,11 @@ export default function App() {
 
   function handleLoad(text: string) {
     game.loadText(text)
+    resetBoard()
+  }
+
+  function handlePlayMoveByName(name: string) {
+    game.playMoveByName(name)
     resetBoard()
   }
 
@@ -107,8 +114,28 @@ export default function App() {
           settings={engineSettings}
           onSettingsChange={setEngineSettings}
         />
-        <MoveList moves={game.allMoves} moveIndex={game.moveIndex} onSelect={goToMove} />
-        <ImportExport fen={game.fen} getPgn={game.getPgn} onLoad={handleLoad} />
+
+        <div className="tabs">
+          <button type="button" aria-pressed={openTab === 'moves'} onClick={() => setOpenTab('moves')}>
+            Moves
+          </button>
+          <button type="button" aria-pressed={openTab === 'openings'} onClick={() => setOpenTab('openings')}>
+            Openings
+          </button>
+        </div>
+
+        {openTab === 'moves' ? (
+          <>
+            <MoveList moves={game.allMoves} moveIndex={game.moveIndex} onSelect={goToMove} />
+            <ImportExport fen={game.fen} getPgn={game.getPgn} onLoad={handleLoad} />
+          </>
+        ) : (
+          <OpeningsPanel
+            fensSoFar={game.fensSoFar}
+            onPlayMove={handlePlayMoveByName}
+            onOpenLine={handleLoad}
+          />
+        )}
       </div>
     </main>
   )

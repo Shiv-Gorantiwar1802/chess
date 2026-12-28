@@ -1,12 +1,7 @@
 import { useMemo, useState } from 'react'
-import { Chess, DEFAULT_POSITION, type Move, type PieceSymbol, type Square } from 'chess.js'
+import { Chess, DEFAULT_POSITION, type Move } from 'chess.js'
 import { parseGameText, type GameRecord } from './gameText.ts'
-
-export type PlayedMove = {
-  from: Square
-  to: Square
-  promotion?: PieceSymbol
-}
+import { toPlayedMove, type PlayedMove } from './playedMove.ts'
 
 export type GameResult = '1-0' | '0-1' | '½-½'
 
@@ -26,6 +21,7 @@ export function useChessGame() {
     () => replayMoves(startFen, moves.slice(0, moveIndex)),
     [startFen, moves, moveIndex],
   )
+  const allMoves = fullGame.history({ verbose: true })
   const result = getResult(game)
 
   // chess.js still returns moves after some draws, so check for the end first.
@@ -52,7 +48,9 @@ export function useChessGame() {
 
   return {
     fen: game.fen(),
-    allMoves: fullGame.history({ verbose: true }),
+    // Every position from the start of the game to the one on the board.
+    fensSoFar: [startFen, ...allMoves.slice(0, moveIndex).map((move) => move.after)],
+    allMoves,
     moveIndex,
     legalMoves,
     lastMove: moves[moveIndex - 1],
@@ -62,6 +60,11 @@ export function useChessGame() {
     result,
     statusText: getStatusText(game),
     playMove,
+    // Plays a move by its name, like "Nf3". Leave out the + or # at the end.
+    playMoveByName: (name: string) => {
+      const move = legalMoves.find(({ san }) => san.replace(/[+#]$/, '') === name)
+      if (move) playMove(toPlayedMove(move))
+    },
     goToMove,
     startNewGame: () => loadGame(NEW_GAME),
     // Throws an error with a readable message if the text isn't a PGN or FEN.

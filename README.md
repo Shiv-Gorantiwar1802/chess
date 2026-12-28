@@ -5,6 +5,7 @@ A chess website built with React and TypeScript. Right now you can play both sid
 - **Arrow keys:** left and right step through the moves, up and down go to the start and the end.
 - **F:** flips the board.
 - **Right click:** highlights a square, and dragging draws an arrow. Hold shift for green or alt for blue. A left click clears them.
+- **Openings:** shows what strong players played in each position and how it turned out, up to move 20. You can also search 3,800 openings by name.
 - **PGN and FEN:** paste either one to load it, or copy the current game or position.
 
 The look is based on the 3D room on [my portfolio](https://shivgorantiwar.vercel.app). The pieces are original SVG drawings, not from an existing piece set.
@@ -28,6 +29,7 @@ The install takes a bit longer than usual because the full Stockfish engine is a
 - `src/engine/StockfishEngine.ts` runs Stockfish in a web worker and makes sure only one search runs at a time.
 - `src/engine/uci.ts` reads the engine's text output and writes its moves the normal way.
 - `src/engine/useEngineAnalysis.ts` connects the engine to React.
+- `src/openings` loads the openings database. `scripts/buildOpenings.mjs` is what built it, from Lichess tournament games.
 - `src/components/Chessboard.tsx` draws the board and handles clicking and dragging.
 - `src/components/useBoardMarks.ts` and `src/components/BoardArrows.tsx` handle the right-click highlights and arrows.
 - `src/components/PromotionPicker.tsx` is the menu for picking a piece when a pawn promotes.
@@ -41,4 +43,4 @@ The install takes a bit longer than usual because the full Stockfish engine is a
 
 ## License
 
-GPL v3, see [LICENSE](LICENSE). The engine is [Stockfish.js 19.0.2](https://github.com/nmrugg/stockfish.js/tree/v19.0.2), which is also GPL v3 and is used unmodified.
+GPL v3, see [LICENSE](LICENSE). The engine is [Stockfish.js 19.0.2](https://github.com/nmrugg/stockfish.js/tree/v19.0.2), which is also GPL v3 and is used unmodified. The openings data has its own license, see [public/openings](public/openings/README.md).

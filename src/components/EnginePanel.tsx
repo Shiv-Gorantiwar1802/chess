@@ -95,7 +95,6 @@ export function EnginePanel({
           />
           <output>{settings.lineCount}</output>
         </label>
-        <p>Higher depth is more accurate but takes longer.</p>
       </div>
 
       {/* The GPL needs the engine's license and source to be easy to find. */}

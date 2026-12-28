@@ -50,6 +50,28 @@ main {
   }
 }
 
+.tabs {
+  display: flex;
+  gap: 6px;
+}
+
+.tabs button {
+  flex: 1;
+  padding: 7px;
+  border: 0;
+  border-radius: 6px;
+  background: #1f2229;
+}
+
+.tabs button:hover {
+  background: var(--board-frame);
+}
+
+.tabs button[aria-pressed='true'] {
+  background: var(--board-frame);
+  font-weight: 600;
+}
+
 .game-bar {
   display: flex;
   align-items: center;

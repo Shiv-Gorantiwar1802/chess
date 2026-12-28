@@ -1,0 +1,124 @@
+.openings-panel {
+  box-sizing: border-box;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 300px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: #1f2229;
+  font-size: 14px;
+}
+
+.openings-panel input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 7px 8px;
+  border: 1px solid #4a4e57;
+  border-radius: 6px;
+  background: var(--page-background);
+  color: inherit;
+  font-family: inherit;
+  /* Under 16px, iPhones zoom in when you tap the box. */
+  font-size: 16px;
+}
+
+.openings-panel h3 {
+  margin: 10px 0 2px;
+  font-size: 14px;
+}
+
+.openings-panel p,
+.openings-panel footer {
+  margin: 0;
+  color: #a9adb7;
+  font-size: 13px;
+}
+
+.openings-panel > p {
+  padding-bottom: 6px;
+}
+
+.openings-panel ul {
+  flex: 1 1 0;
+  min-height: 0;
+  margin: 0 -8px;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.openings-panel li button {
+  display: grid;
+  grid-template-columns: 52px 38px 56px 1fr;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  text-align: left;
+}
+
+.openings-panel li button:hover {
+  background: var(--board-frame);
+}
+
+.openings-panel .share,
+.openings-panel .game-count {
+  color: #a9adb7;
+  font-size: 13px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.result-bar {
+  display: flex;
+  height: 18px;
+  border-radius: 3px;
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 18px;
+  text-align: center;
+}
+
+.result-bar .white {
+  background: #f4f1e9;
+  color: var(--ink);
+}
+
+.result-bar .draw {
+  background: #8b909c;
+  color: var(--ink);
+}
+
+.result-bar .black {
+  background: #41454f;
+}
+
+.openings-panel .search-results {
+  margin-top: 8px;
+}
+
+.openings-panel .search-results button {
+  grid-template-columns: 1fr;
+  gap: 2px;
+}
+
+.search-results button span {
+  overflow: hidden;
+  color: #a9adb7;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.openings-panel footer {
+  padding-top: 8px;
+  font-size: 12px;
+}
+
+.openings-panel a {
+  color: inherit;
+}

@@ -1,7 +1,7 @@
 import { useRef, useState, type PointerEvent } from 'react'
 import type { Move, PieceSymbol, Square } from 'chess.js'
 import type { BoardPosition } from '../chess/position.ts'
-import type { PlayedMove } from '../chess/useChessGame.ts'
+import type { PlayedMove } from '../chess/playedMove.ts'
 import { BoardArrows } from './BoardArrows.tsx'
 import { PieceIcon } from './PieceIcon.tsx'
 import { PromotionPicker } from './PromotionPicker.tsx'

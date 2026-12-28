@@ -1,5 +1,5 @@
 import { Chess, DEFAULT_POSITION, type Color } from 'chess.js'
-import type { PlayedMove } from './useChessGame.ts'
+import { toPlayedMove, type PlayedMove } from './playedMove.ts'
 
 export type GameRecord = {
   startFen: string
@@ -51,7 +51,7 @@ function parsePgn(text: string): GameRecord {
   }
   return {
     startFen: headers.FEN ?? DEFAULT_POSITION,
-    moves: moves.map(({ from, to, promotion }) => ({ from, to, promotion })),
+    moves: moves.map(toPlayedMove),
     headers,
   }
 }
