@@ -1,9 +1,13 @@
 import { useState } from 'react'
 import { parsePiecePlacement } from './chess/position.ts'
 import { useChessGame } from './chess/useChessGame.ts'
+import type { ChesscomGame } from './chesscom/chesscomGames.ts'
+import { useChesscomGames } from './chesscom/useChesscomGames.ts'
 import { Chessboard } from './components/Chessboard.tsx'
 import { EnginePanel } from './components/EnginePanel.tsx'
 import { EvaluationBar } from './components/EvaluationBar.tsx'
+import { GamesPanel } from './components/GamesPanel.tsx'
+import { GameTitle } from './components/GameTitle.tsx'
 import { ImportExport } from './components/ImportExport.tsx'
 import { MoveList } from './components/MoveList.tsx'
 import { OpeningsPanel } from './components/OpeningsPanel.tsx'
@@ -11,12 +15,15 @@ import { useEngineAnalysis, type EngineSettings } from './engine/useEngineAnalys
 import { useKeyboardShortcuts } from './useKeyboardShortcuts.ts'
 import './App.css'
 
+type Tab = 'moves' | 'openings' | 'games'
+
 const DEFAULT_ENGINE_SETTINGS: EngineSettings = { depth: 18, lineCount: 3 }
 
 export default function App() {
   const game = useChessGame()
+  const chesscom = useChesscomGames()
   const [isFlipped, setIsFlipped] = useState(false)
-  const [openTab, setOpenTab] = useState<'moves' | 'openings'>('moves')
+  const [openTab, setOpenTab] = useState<Tab>('moves')
   const [boardKey, setBoardKey] = useState(0)
   const [engineSettings, setEngineSettings] = useState(DEFAULT_ENGINE_SETTINGS)
   const isGameOver = game.result !== undefined
@@ -38,6 +45,20 @@ export default function App() {
   const goForward = withBoardReset(game.goForward)
   const goToEnd = withBoardReset(game.goToEnd)
   const flipBoard = () => setIsFlipped(!isFlipped)
+
+  // Starts at the first move, with the player's own pieces at the bottom.
+  const openChesscomGame = withBoardReset((chesscomGame: ChesscomGame) => {
+    game.loadText(chesscomGame.pgn)
+    game.goToStart()
+    setIsFlipped(chesscomGame.playerColor === 'black')
+    setOpenTab('moves')
+  })
+
+  function openGamesTab() {
+    setOpenTab('games')
+    const isFirstTime = !chesscom.loadedUsername && !chesscom.isLoading
+    if (isFirstTime && chesscom.savedUsername) chesscom.searchPlayer(chesscom.savedUsername)
+  }
 
   useKeyboardShortcuts({
     ArrowLeft: goBack,
@@ -105,10 +126,14 @@ export default function App() {
           <button type="button" aria-pressed={openTab === 'openings'} onClick={() => setOpenTab('openings')}>
             Openings
           </button>
+          <button type="button" aria-pressed={openTab === 'games'} onClick={openGamesTab}>
+            Games
+          </button>
         </div>
 
-        {openTab === 'moves' ? (
+        {openTab === 'moves' && (
           <>
+            <GameTitle headers={game.tree.headers} />
             <MoveList
               tree={game.tree}
               currentId={game.currentId}
@@ -119,11 +144,21 @@ export default function App() {
             />
             <ImportExport fen={game.fen} getPgn={game.getPgn} onLoad={withBoardReset(game.loadText)} />
           </>
-        ) : (
+        )}
+
+        {openTab === 'openings' && (
           <OpeningsPanel
             fensSoFar={game.fensSoFar}
             onPlayMove={withBoardReset(game.playMove)}
             onOpenLine={withBoardReset(game.openLine)}
+          />
+        )}
+
+        {openTab === 'games' && (
+          <GamesPanel
+            chesscom={chesscom}
+            openGameLink={game.tree.headers.Link}
+            onOpenGame={openChesscomGame}
           />
         )}
       </div>

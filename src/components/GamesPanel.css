@@ -1,0 +1,122 @@
+.games-panel {
+  box-sizing: border-box;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 300px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: #1f2229;
+  font-size: 14px;
+}
+
+.games-panel form {
+  display: flex;
+  gap: 8px;
+}
+
+.games-panel input {
+  box-sizing: border-box;
+  flex: 1;
+  min-width: 0;
+  padding: 7px 8px;
+  border: 1px solid #4a4e57;
+  border-radius: 6px;
+  background: var(--page-background);
+  color: inherit;
+  font-family: inherit;
+  /* Under 16px, iPhones zoom in when you tap the box. */
+  font-size: 16px;
+}
+
+.games-panel p {
+  margin: 0;
+  padding: 8px 0 6px;
+  color: #a9adb7;
+  font-size: 13px;
+}
+
+.games-panel ul {
+  flex: 1 1 0;
+  min-height: 0;
+  margin: 0 -8px;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.games-panel li button {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  align-items: center;
+  gap: 2px 8px;
+  width: 100%;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  text-align: left;
+}
+
+.games-panel li button:hover:enabled,
+.games-panel li button[aria-current='true'] {
+  background: var(--board-frame);
+}
+
+.games-panel .outcome {
+  grid-row: span 2;
+  border-radius: 4px;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 24px;
+  text-align: center;
+}
+
+.games-panel .outcome.won {
+  background: #8fbf8a;
+}
+
+.games-panel .outcome.lost {
+  background: #d98c84;
+}
+
+.games-panel .outcome.drew {
+  background: #a9adb7;
+}
+
+.games-panel .opponent,
+.games-panel .details {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.games-panel .details {
+  color: #a9adb7;
+  font-size: 12px;
+}
+
+/* Which pieces the player had. */
+.color-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 6px;
+  border: 1px solid #a9adb7;
+  border-radius: 50%;
+}
+
+.color-dot.white {
+  background: #f4f1e9;
+}
+
+.color-dot.black {
+  background: var(--ink);
+}
+
+.games-panel li .older-games {
+  display: block;
+  color: #a9adb7;
+  text-align: center;
+}
