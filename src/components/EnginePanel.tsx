@@ -1,3 +1,4 @@
+import type { PointerEvent } from 'react'
 import { ENGINE_NAME } from '../engine/StockfishEngine.ts'
 import type { EngineSettings, EngineStatus } from '../engine/useEngineAnalysis.ts'
 import { formatMoves, formatScore, type EngineLine } from '../engine/uci.ts'
@@ -17,6 +18,12 @@ type EnginePanelProps = {
   isGameOver: boolean
   settings: EngineSettings
   onSettingsChange: (settings: EngineSettings) => void
+}
+
+// A focused slider uses the arrow keys itself, so let go of it after dragging.
+// Then they step through the moves again.
+function releaseFocus(event: PointerEvent<HTMLInputElement>) {
+  event.currentTarget.blur()
 }
 
 export function EnginePanel({
@@ -67,6 +74,7 @@ export function EnginePanel({
             min={MIN_DEPTH}
             max={MAX_DEPTH}
             value={settings.depth}
+            onPointerUp={releaseFocus}
             onChange={(event) =>
               onSettingsChange({ ...settings, depth: Number(event.target.value) })
             }
@@ -80,6 +88,7 @@ export function EnginePanel({
             min={1}
             max={MAX_LINE_COUNT}
             value={settings.lineCount}
+            onPointerUp={releaseFocus}
             onChange={(event) =>
               onSettingsChange({ ...settings, lineCount: Number(event.target.value) })
             }

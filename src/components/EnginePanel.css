@@ -2,7 +2,6 @@
   --line-height: 58px;
 
   box-sizing: border-box;
-  width: var(--panel-width);
   padding: 16px;
   border-radius: 8px;
   background: #1f2229;

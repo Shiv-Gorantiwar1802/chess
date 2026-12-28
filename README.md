@@ -2,6 +2,11 @@
 
 A chess website built with React and TypeScript. Right now you can play both sides of a full game on it, by clicking or dragging the pieces, while Stockfish shows the evaluation and its best lines. You can change how deep it looks and how many lines it shows.
 
+- **Arrow keys:** left and right step through the moves, up and down go to the start and the end.
+- **F:** flips the board.
+- **Right click:** highlights a square, and dragging draws an arrow. Hold shift for green or alt for blue. A left click clears them.
+- **PGN and FEN:** paste either one to load it, or copy the current game or position.
+
 The look is based on the 3D room on [my portfolio](https://shivgorantiwar.vercel.app). The pieces are original SVG drawings, not from an existing piece set.
 
 ## Running it
@@ -19,10 +24,12 @@ The install takes a bit longer than usual because the full Stockfish engine is a
 
 - `src/chess/position.ts` turns a FEN string (the standard text format for chess positions) into an 8x8 array of pieces.
 - `src/chess/useChessGame.ts` keeps the list of moves played and works out the current position from it. The rules themselves come from [chess.js](https://github.com/jhlywa/chess.js).
+- `src/chess/gameText.ts` reads pasted PGN and FEN text.
 - `src/engine/StockfishEngine.ts` runs Stockfish in a web worker and makes sure only one search runs at a time.
 - `src/engine/uci.ts` reads the engine's text output and writes its moves the normal way.
 - `src/engine/useEngineAnalysis.ts` connects the engine to React.
 - `src/components/Chessboard.tsx` draws the board and handles clicking and dragging.
+- `src/components/useBoardMarks.ts` and `src/components/BoardArrows.tsx` handle the right-click highlights and arrows.
 - `src/components/PromotionPicker.tsx` is the menu for picking a piece when a pawn promotes.
 - `src/components/EvaluationBar.tsx` and `src/components/EnginePanel.tsx` show the results.
 - `src/components/PieceIcon.tsx` has the SVG drawing for each piece.

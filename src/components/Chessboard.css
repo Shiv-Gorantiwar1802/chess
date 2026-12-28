@@ -67,6 +67,20 @@
   background-color: #efd083;
 }
 
+/* What you mark with the right mouse button. Same colors as the arrows, except
+   for red, which stands out more on a whole square. */
+.chessboard .square.highlight-default {
+  background-color: #d9685c;
+}
+
+.chessboard .square.highlight-green {
+  background-color: #8fbf6b;
+}
+
+.chessboard .square.highlight-blue {
+  background-color: #6cc0de;
+}
+
 .square.in-check {
   background-image: radial-gradient(#d9434e 35%, transparent 80%);
 }
@@ -124,4 +138,11 @@
   inset: 4%;
   width: 92%;
   height: 92%;
+}
+
+.board-arrows {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
 }

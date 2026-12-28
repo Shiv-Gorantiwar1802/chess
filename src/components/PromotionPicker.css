@@ -14,12 +14,12 @@
 }
 
 /* Starts from the square the pawn is moving to, with the queen closest. */
-.promotion-choices.white {
+.promotion-choices.at-top {
   top: 0;
   flex-direction: column;
 }
 
-.promotion-choices.black {
+.promotion-choices.at-bottom {
   bottom: 0;
   flex-direction: column-reverse;
 }

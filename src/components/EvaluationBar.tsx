@@ -5,6 +5,7 @@ import './EvaluationBar.css'
 type EvaluationBarProps = {
   score?: Score
   result?: GameResult
+  isFlipped: boolean
 }
 
 const WHITE_SHARE_BY_RESULT: Record<GameResult, number> = {
@@ -13,13 +14,13 @@ const WHITE_SHARE_BY_RESULT: Record<GameResult, number> = {
   '½-½': 50,
 }
 
-export function EvaluationBar({ score, result }: EvaluationBarProps) {
+export function EvaluationBar({ score, result, isFlipped }: EvaluationBarProps) {
   const whiteShare = result ? WHITE_SHARE_BY_RESULT[result] : getWhiteShare(score)
   const label = result ?? (score ? formatScore(score, 1) : '')
 
   return (
     <div
-      className="evaluation-bar"
+      className={`evaluation-bar ${isFlipped ? 'flipped' : ''}`}
       role="img"
       aria-label={label ? `Evaluation ${label}` : 'No evaluation yet'}
     >

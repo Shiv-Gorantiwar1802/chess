@@ -22,6 +22,7 @@
   font-size: 11px;
   font-weight: 700;
   text-align: center;
+  white-space: nowrap;
 }
 
 .evaluation-bar .white-ahead {
@@ -32,6 +33,21 @@
 .evaluation-bar .black-ahead {
   top: 6px;
   color: #f4f1e9;
+}
+
+/* White's side of the bar is always on White's side of the board. */
+.evaluation-bar.flipped .white-share {
+  top: 0;
+}
+
+.evaluation-bar.flipped .white-ahead {
+  top: 6px;
+  bottom: auto;
+}
+
+.evaluation-bar.flipped .black-ahead {
+  top: auto;
+  bottom: 6px;
 }
 
 @media (prefers-reduced-motion: reduce) {

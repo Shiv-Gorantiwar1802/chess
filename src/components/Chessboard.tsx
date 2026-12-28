@@ -2,8 +2,10 @@ import { useRef, useState, type PointerEvent } from 'react'
 import type { Move, PieceSymbol, Square } from 'chess.js'
 import type { BoardPosition } from '../chess/position.ts'
 import type { PlayedMove } from '../chess/useChessGame.ts'
+import { BoardArrows } from './BoardArrows.tsx'
 import { PieceIcon } from './PieceIcon.tsx'
 import { PromotionPicker } from './PromotionPicker.tsx'
+import { useBoardMarks } from './useBoardMarks.ts'
 import './Chessboard.css'
 
 const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']
@@ -27,6 +29,8 @@ type ChessboardProps = {
   legalMoves: Move[]
   lastMove?: PlayedMove
   checkedKingSquare?: Square
+  // True when Black is at the bottom.
+  isFlipped: boolean
   onMove: (move: PlayedMove) => void
 }
 
@@ -35,12 +39,26 @@ export function Chessboard({
   legalMoves,
   lastMove,
   checkedKingSquare,
+  isFlipped,
   onMove,
 }: ChessboardProps) {
   const boardRef = useRef<HTMLDivElement>(null)
   const [selectedSquare, setSelectedSquare] = useState<Square | null>(null)
   const [drag, setDrag] = useState<Drag | null>(null)
   const [pendingPromotion, setPendingPromotion] = useState<PlayedMove | null>(null)
+
+  const {
+    visibleMarks,
+    startMark,
+    moveMark,
+    finishMark,
+    cancelMark,
+    clearMarks,
+  } = useBoardMarks(getSquareAt)
+
+  // In the order they show up on the screen, from the top left.
+  const files = isFlipped ? FILES.toReversed() : FILES
+  const ranks = isFlipped ? RANKS.toReversed() : RANKS
 
   const canMoveFrom = (square: Square) =>
     legalMoves.some((move) => move.from === square)
@@ -53,6 +71,7 @@ export function Chessboard({
     if (!move) return
 
     setSelectedSquare(null)
+    clearMarks()
     if (move.isPromotion()) {
       // Wait for the player to pick a piece before playing it.
       setPendingPromotion({ from, to })
@@ -71,8 +90,18 @@ export function Chessboard({
     }
   }
 
-  function handlePointerDown(event: PointerEvent, square: Square) {
-    if (event.button !== 0 || !event.isPrimary || !canMoveFrom(square)) return
+  function handlePointerDown(event: PointerEvent) {
+    if (!event.isPrimary || pendingPromotion) return
+    // On a Mac, holding control while clicking counts as a right click.
+    if (event.button === 2 || (event.button === 0 && event.ctrlKey)) {
+      startMark(event)
+      return
+    }
+    if (event.button !== 0) return
+    clearMarks()
+
+    const square = getSquareAt(event)
+    if (!square || !canMoveFrom(square)) return
     setDrag({
       from: square,
       startX: event.clientX,
@@ -84,6 +113,7 @@ export function Chessboard({
   }
 
   function handlePointerMove(event: PointerEvent) {
+    moveMark(event)
     if (!drag || !event.isPrimary) return
     const offsetX = event.clientX - drag.startX
     const offsetY = event.clientY - drag.startY
@@ -92,27 +122,40 @@ export function Chessboard({
     if (!drag.hasMoved) {
       setSelectedSquare(drag.from)
       // Keeps the events coming even if the pointer leaves the board.
-      boardRef.current?.setPointerCapture(event.pointerId)
+      event.currentTarget.setPointerCapture(event.pointerId)
     }
     setDrag({ ...drag, offsetX, offsetY, hasMoved: true })
   }
 
   function handlePointerUp(event: PointerEvent) {
+    finishMark(event)
     if (!drag || !event.isPrimary) return
     if (drag.hasMoved) {
-      const square = getSquareAt(event.clientX, event.clientY)
+      const square = getSquareAt(event)
       if (square) tryMove(drag.from, square)
     }
     setDrag(null)
   }
 
-  function getSquareAt(clientX: number, clientY: number): Square | null {
+  function handlePointerCancel() {
+    setDrag(null)
+    cancelMark()
+  }
+
+  function getSquareAt(event: PointerEvent): Square | null {
     const board = boardRef.current!.getBoundingClientRect()
-    const columnIndex = Math.floor(((clientX - board.left) / board.width) * 8)
-    const rowIndex = Math.floor(((clientY - board.top) / board.height) * 8)
-    const isOnBoard =
-      columnIndex >= 0 && columnIndex < 8 && rowIndex >= 0 && rowIndex < 8
-    return isOnBoard ? getSquareName(rowIndex, columnIndex) : null
+    const columnIndex = Math.floor(((event.clientX - board.left) / board.width) * 8)
+    const rowIndex = Math.floor(((event.clientY - board.top) / board.height) * 8)
+    const file = files[columnIndex]
+    const rank = ranks[rowIndex]
+    return file && rank ? getSquareName(file, rank) : null
+  }
+
+  function getSquareCenter(square: Square) {
+    return {
+      x: files.indexOf(square[0]) + 0.5,
+      y: ranks.indexOf(Number(square[1])) + 0.5,
+    }
   }
 
   function handlePromotionPick(promotion: PieceSymbol) {
@@ -126,18 +169,26 @@ export function Chessboard({
       <div
         ref={boardRef}
         className="chessboard"
+        onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
-        onPointerCancel={() => setDrag(null)}
+        onPointerCancel={handlePointerCancel}
+        onContextMenu={(event) => event.preventDefault()}
       >
-        {position.map((rankSquares, rowIndex) =>
-          rankSquares.map((piece, columnIndex) => {
-            const square = getSquareName(rowIndex, columnIndex)
+        {ranks.map((rank, rowIndex) =>
+          files.map((file, columnIndex) => {
+            const square = getSquareName(file, rank)
+            // The position always has rank 8 first and the a-file first.
+            const piece = position[RANKS.indexOf(rank)][FILES.indexOf(file)]
+            const highlight = visibleMarks.find(
+              (mark) => mark.from === square && mark.to === square,
+            )
             const isLegalTarget = Boolean(findLegalMove(selectedSquare, square))
             const isMovable = canMoveFrom(square)
             const isDragged = drag?.hasMoved && drag.from === square
 
-            // The top left square (a8) is light, and the colors alternate from there.
+            // The top left square is light from both sides, and the colors
+            // alternate from there.
             const classNames = [
               'square',
               (rowIndex + columnIndex) % 2 === 0 ? 'light' : 'dark',
@@ -147,6 +198,7 @@ export function Chessboard({
             }
             if (square === selectedSquare) classNames.push('selected')
             if (square === checkedKingSquare) classNames.push('in-check')
+            if (highlight) classNames.push(`highlight-${highlight.color}`)
             if (isLegalTarget) classNames.push('legal-target')
             if (isMovable) classNames.push('movable')
             if (piece) classNames.push('occupied')
@@ -163,14 +215,13 @@ export function Chessboard({
                 // Tab only stops on squares that do something.
                 tabIndex={isMovable || isLegalTarget ? 0 : -1}
                 onClick={() => handleSquareClick(square)}
-                onPointerDown={(event) => handlePointerDown(event, square)}
               >
                 {/* Coordinates only go along the left and bottom edges. */}
                 {columnIndex === 0 && (
-                  <span className="rank-label">{RANKS[rowIndex]}</span>
+                  <span className="rank-label">{rank}</span>
                 )}
                 {rowIndex === 7 && (
-                  <span className="file-label">{FILES[columnIndex]}</span>
+                  <span className="file-label">{file}</span>
                 )}
                 {piece && (
                   <span
@@ -189,10 +240,16 @@ export function Chessboard({
           }),
         )}
 
+        <BoardArrows
+          arrows={visibleMarks.filter((mark) => mark.from !== mark.to)}
+          getSquareCenter={getSquareCenter}
+        />
+
         {pendingPromotion && (
           <PromotionPicker
             color={pendingPromotion.to.endsWith('8') ? 'white' : 'black'}
-            columnIndex={FILES.indexOf(pendingPromotion.to[0])}
+            columnIndex={files.indexOf(pendingPromotion.to[0])}
+            isAtTop={pendingPromotion.to.endsWith(String(ranks[0]))}
             onPick={handlePromotionPick}
             onCancel={() => setPendingPromotion(null)}
           />
@@ -202,8 +259,8 @@ export function Chessboard({
   )
 }
 
-function getSquareName(rowIndex: number, columnIndex: number): Square {
-  return `${FILES[columnIndex]}${RANKS[rowIndex]}` as Square
+function getSquareName(file: string, rank: number): Square {
+  return `${file}${rank}` as Square
 }
 
 function getSquareLabel(

@@ -13,6 +13,8 @@ const PROMOTION_CHOICES: { symbol: PieceSymbol; type: PieceType }[] = [
 type PromotionPickerProps = {
   color: PieceColor
   columnIndex: number
+  // Black promotes at the bottom, unless the board is flipped.
+  isAtTop: boolean
   onPick: (symbol: PieceSymbol) => void
   onCancel: () => void
 }
@@ -22,6 +24,7 @@ type PromotionPickerProps = {
 export function PromotionPicker({
   color,
   columnIndex,
+  isAtTop,
   onPick,
   onCancel,
 }: PromotionPickerProps) {
@@ -32,7 +35,7 @@ export function PromotionPicker({
       onKeyDown={(event) => event.key === 'Escape' && onCancel()}
     >
       <div
-        className={`promotion-choices ${color}`}
+        className={`promotion-choices ${isAtTop ? 'at-top' : 'at-bottom'}`}
         style={{ left: `${columnIndex * 12.5}%` }}
         role="dialog"
         aria-label="Promote pawn to"

@@ -25,9 +25,12 @@ main {
   grid-area: game-bar;
 }
 
-.engine-panel {
+.side-panel {
   grid-area: panel;
-  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: var(--panel-width);
 }
 
 /* On small screens the panel goes under the board. */
@@ -40,31 +43,42 @@ main {
     grid-template-columns: auto auto;
     column-gap: 6px;
   }
+
+  /* Puts the text on its own row, so the buttons fit in one row below it. */
+  main .game-bar p {
+    flex-basis: 100%;
+  }
 }
 
 .game-bar {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
 .game-bar p {
-  flex: 1;
+  flex: 1 1 130px;
   margin: 0;
   font-weight: 600;
 }
 
-.game-bar button {
-  padding: 8px 14px;
-  border: 1px solid #4a4e57;
-  border-radius: 6px;
-  background: var(--board-frame-side);
+button {
   color: inherit;
   font: inherit;
   cursor: pointer;
 }
 
-.game-bar button:hover:enabled {
+.game-bar button,
+.import-export button {
+  padding: 7px 12px;
+  border: 1px solid #4a4e57;
+  border-radius: 6px;
+  background: var(--board-frame-side);
+}
+
+.game-bar button:hover:enabled,
+.import-export button:hover {
   background: var(--board-frame);
 }
 
