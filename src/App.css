@@ -92,6 +92,7 @@ button {
 }
 
 .game-bar button,
+.move-actions button,
 .import-export button {
   padding: 7px 12px;
   border: 1px solid #4a4e57;
@@ -100,11 +101,18 @@ button {
 }
 
 .game-bar button:hover:enabled,
+.move-actions button:hover:enabled,
 .import-export button:hover {
   background: var(--board-frame);
 }
 
-.game-bar button:disabled {
+.game-bar button:disabled,
+.move-actions button:disabled {
   opacity: 0.45;
   cursor: default;
+}
+
+.move-actions button {
+  padding: 4px 10px;
+  font-size: 13px;
 }

@@ -6,6 +6,7 @@ A chess website built with React and TypeScript. Right now you can play both sid
 - **F:** flips the board.
 - **Right click:** highlights a square, and dragging draws an arrow. Hold shift for green or alt for blue. A left click clears them.
 - **Openings:** shows what strong players played in each position and how it turned out, up to move 20. You can also search 3,800 openings by name.
+- **Side variations:** playing a different move keeps the old line and adds a variation. They're also in the copied PGN.
 - **PGN and FEN:** paste either one to load it, or copy the current game or position.
 
 The look is based on the 3D room on [my portfolio](https://shivgorantiwar.vercel.app). The pieces are original SVG drawings, not from an existing piece set.
@@ -24,7 +25,8 @@ The install takes a bit longer than usual because the full Stockfish engine is a
 ## How it's organized
 
 - `src/chess/position.ts` turns a FEN string (the standard text format for chess positions) into an 8x8 array of pieces.
-- `src/chess/useChessGame.ts` keeps the list of moves played and works out the current position from it. The rules themselves come from [chess.js](https://github.com/jhlywa/chess.js).
+- `src/chess/moveTree.ts` stores the moves as a tree, so a position can have more than one next move.
+- `src/chess/useChessGame.ts` keeps the tree and works out the current position from it. The rules themselves come from [chess.js](https://github.com/jhlywa/chess.js).
 - `src/chess/gameText.ts` reads pasted PGN and FEN text.
 - `src/engine/StockfishEngine.ts` runs Stockfish in a web worker and makes sure only one search runs at a time.
 - `src/engine/uci.ts` reads the engine's text output and writes its moves the normal way.

@@ -1,13 +1,20 @@
+.move-panel {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 150px;
+  border-radius: 8px;
+  background: #1f2229;
+}
+
 .move-list {
   /* Lets offsetTop of the moves count from the top of the list. */
   position: relative;
   box-sizing: border-box;
   flex: 1 1 0;
-  min-height: 110px;
+  min-height: 0;
   padding: 12px 16px;
   overflow-y: auto;
-  border-radius: 8px;
-  background: #1f2229;
   font-size: 14px;
   line-height: 26px;
 }
@@ -18,15 +25,15 @@
 }
 
 .move-list span {
-  margin-right: 6px;
   color: #a9adb7;
-  white-space: nowrap;
 }
 
-/* Lets the line break between moves, since each one can't break itself. */
-.move-list span::after {
-  content: ' ';
-  white-space: normal;
+.move-list .variation {
+  font-size: 13px;
+}
+
+.move-list .variation button {
+  color: #c3c7d0;
 }
 
 .move-list button {
@@ -43,7 +50,13 @@
   background: var(--board-frame);
 }
 
-.move-list button[aria-current] {
+.move-list span button[aria-current] {
   background: #efd083;
   color: var(--ink);
+}
+
+.move-actions {
+  display: flex;
+  gap: 8px;
+  padding: 8px 16px 10px;
 }

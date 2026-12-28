@@ -22,38 +22,21 @@ export default function App() {
   const isGameOver = game.result !== undefined
   const analysis = useEngineAnalysis(game.fen, engineSettings, !isGameOver)
 
-  const lastMoveIndex = game.allMoves.length
-  const isAtStart = game.moveIndex === 0
-  const isAtEnd = game.moveIndex === lastMoveIndex
-
-  // A new key makes React start the board over, which drops anything that only
-  // fits the old position, like a selected piece, arrows or a promotion menu.
-  const resetBoard = () => setBoardKey(boardKey + 1)
-
-  function goToMove(moveIndex: number) {
-    game.goToMove(moveIndex)
-    resetBoard()
+  // Wraps the actions that change the position. A new key makes React start the
+  // board over, which drops anything that only fits the old position, like a
+  // selected piece, arrows or a promotion menu.
+  function withBoardReset<Args extends unknown[]>(action: (...args: Args) => void) {
+    return (...args: Args) => {
+      action(...args)
+      setBoardKey(boardKey + 1)
+    }
   }
 
-  function handleNewGame() {
-    game.startNewGame()
-    resetBoard()
-  }
-
-  function handleLoad(text: string) {
-    game.loadText(text)
-    resetBoard()
-  }
-
-  function handlePlayMoveByName(name: string) {
-    game.playMoveByName(name)
-    resetBoard()
-  }
-
-  const goToStart = () => goToMove(0)
-  const goBack = () => goToMove(game.moveIndex - 1)
-  const goForward = () => goToMove(game.moveIndex + 1)
-  const goToEnd = () => goToMove(lastMoveIndex)
+  const goToMove = withBoardReset(game.goToMove)
+  const goToStart = withBoardReset(game.goToStart)
+  const goBack = withBoardReset(game.goBack)
+  const goForward = withBoardReset(game.goForward)
+  const goToEnd = withBoardReset(game.goToEnd)
   const flipBoard = () => setIsFlipped(!isFlipped)
 
   useKeyboardShortcuts({
@@ -85,22 +68,22 @@ export default function App() {
       <div className="game-bar">
         {/* aria-live makes screen readers say it when it changes. */}
         <p aria-live="polite">{game.statusText}</p>
-        <button type="button" aria-label="First move" title="First move (↑)" onClick={goToStart} disabled={isAtStart}>
+        <button type="button" aria-label="First move" title="First move (↑)" onClick={goToStart} disabled={game.isAtStart}>
           «
         </button>
-        <button type="button" aria-label="Previous move" title="Previous move (←)" onClick={goBack} disabled={isAtStart}>
+        <button type="button" aria-label="Previous move" title="Previous move (←)" onClick={goBack} disabled={game.isAtStart}>
           ‹
         </button>
-        <button type="button" aria-label="Next move" title="Next move (→)" onClick={goForward} disabled={isAtEnd}>
+        <button type="button" aria-label="Next move" title="Next move (→)" onClick={goForward} disabled={game.isAtEnd}>
           ›
         </button>
-        <button type="button" aria-label="Last move" title="Last move (↓)" onClick={goToEnd} disabled={isAtEnd}>
+        <button type="button" aria-label="Last move" title="Last move (↓)" onClick={goToEnd} disabled={game.isAtEnd}>
           »
         </button>
         <button type="button" title="Flip the board (F)" onClick={flipBoard}>
           Flip
         </button>
-        <button type="button" onClick={handleNewGame}>
+        <button type="button" onClick={withBoardReset(game.startNewGame)}>
           New game
         </button>
       </div>
@@ -126,14 +109,21 @@ export default function App() {
 
         {openTab === 'moves' ? (
           <>
-            <MoveList moves={game.allMoves} moveIndex={game.moveIndex} onSelect={goToMove} />
-            <ImportExport fen={game.fen} getPgn={game.getPgn} onLoad={handleLoad} />
+            <MoveList
+              tree={game.tree}
+              currentId={game.currentId}
+              isInSideVariation={game.isInSideVariation}
+              onSelect={goToMove}
+              onPromote={game.promoteCurrentVariation}
+              onDelete={withBoardReset(game.deleteCurrentMove)}
+            />
+            <ImportExport fen={game.fen} getPgn={game.getPgn} onLoad={withBoardReset(game.loadText)} />
           </>
         ) : (
           <OpeningsPanel
             fensSoFar={game.fensSoFar}
-            onPlayMove={handlePlayMoveByName}
-            onOpenLine={handleLoad}
+            onPlayMove={withBoardReset(game.playMove)}
+            onOpenLine={withBoardReset(game.openLine)}
           />
         )}
       </div>
