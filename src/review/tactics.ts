@@ -1,6 +1,14 @@
 import { Chess, type Move, type Square } from 'chess.js'
 import type { Score } from '../engine/uci.ts'
-import { findCaptures, getCaptureGain, PIECE_NAMES, PIECE_VALUES, switchTurn } from './captures.ts'
+import {
+  findCaptures,
+  getCaptureGain,
+  PIECE_NAMES,
+  PIECE_VALUES,
+  switchTurn,
+  type RatedCapture,
+} from './captures.ts'
+import { getPiecesOnLines, isBetween, type PlacedPiece } from './lines.ts'
 
 // Winning less than this, like a bishop for a knight, isn't worth pointing out.
 const MIN_PIECE_GAIN = 2
@@ -20,21 +28,27 @@ export function describeThreat(
   if (scoreAfter?.type === 'mate' && isGoodFor(scoreAfter, move)) {
     return `forces checkmate in ${Math.abs(scoreAfter.value)}`
   }
-  return describeCapture(move, previousMove) ?? describeAttack(move)
+  return (
+    describeCapture(move, previousMove) ??
+    describeDiscoveredAttack(move) ??
+    describeAttack(move)
+  )
 }
 
 // The same, but for a move that was played or could have been. It also notices
-// quieter reasons, like getting a piece out of danger.
+// when the move gets a piece out of danger.
 export function describePurpose(
   move: Move,
   scoreAfter?: Score,
   previousMove?: Move,
 ): string | undefined {
-  return (
-    describeThreat(move, scoreAfter, previousMove) ??
-    describeRescue(move) ??
-    describeDevelopment(move)
-  )
+  return describeThreat(move, scoreAfter, previousMove) ?? describeRescue(move)
+}
+
+// Things that are good to do but don't win anything by themselves. So these are
+// only worth saying when there's no better reason.
+export function describeQuietIdea(move: Move): string | undefined {
+  return describePin(move) ?? describeDevelopment(move)
 }
 
 function isGoodFor(score: Score, move: Move): boolean {
@@ -62,26 +76,139 @@ function describeCapture(move: Move, previousMove?: Move): string | undefined {
   return undefined
 }
 
-// One piece that would be lost next, or a fork if there are more.
+// When a piece moves out of the way of a rook, bishop or queen behind it, and
+// that one now attacks something.
+function describeDiscoveredAttack(move: Move): string | undefined {
+  const game = new Chess(move.after)
+  const kingSquare = getOpponentKing(game).square
+  const checkingSquares = game.attackers(kingSquare, move.color)
+
+  const [target] = findThreatenedPieces(move).filter(
+    ({ move: capture }) =>
+      capture.from !== move.to && isBetween(move.from, capture.from, capture.to),
+  )
+  const attacker = checkingSquares.find((square) => square !== move.to)
+
+  if (attacker) {
+    const checker = `the ${nameAt(game, attacker)}`
+    const [otherTarget] = findThreatenedPieces(move).filter(
+      ({ move: capture }) => capture.from === move.to,
+    )
+    return otherTarget
+      ? `opens up a check from ${checker} and attacks ${nameTarget(otherTarget)} at the same time`
+      : `opens up a check from ${checker}`
+  }
+  if (!target || canBeTaken(move.after, target.move.from)) return undefined
+  return `opens up an attack from the ${nameAt(game, target.move.from)} on ${nameTarget(target)}`
+}
+
 function describeAttack(move: Move): string | undefined {
   // It doesn't work if the piece can just be taken.
-  const canBeTaken = findCaptures(move.after).some(
-    (capture) => capture.move.to === move.to && capture.gain > 0,
-  )
-  if (canBeTaken) return undefined
+  if (canBeTaken(move.after, move.to)) return undefined
 
   const game = new Chess(move.after)
-  const targets = findCaptures(switchTurn(move.after))
-    .filter((capture) => capture.move.from === move.to && capture.gain >= MIN_PIECE_GAIN)
-    .map((capture) => `the ${PIECE_NAMES[capture.move.captured!]} on ${capture.move.to}`)
+  const targets = findThreatenedPieces(move)
+    .filter((capture) => capture.move.from === move.to)
+    .map(nameTarget)
 
-  const kingSquare = game.findPiece({ type: 'k', color: game.turn() })[0]
-  const attacksKing = game.attackers(kingSquare, move.color).includes(move.to)
+  const attacksKing = game.attackers(getOpponentKing(game).square, move.color).includes(move.to)
   if (attacksKing) targets.unshift('the king')
-
   if (targets.length === 0) return undefined
-  if (targets.length === 1) return attacksKing ? undefined : `attacks ${targets[0]}`
-  return `attacks ${joinWithAnd(targets)} at the same time`
+  if (targets.length > 1) return `attacks ${joinWithAnd(targets)} at the same time`
+
+  const skewer = describeSkewer(move)
+  if (skewer) return skewer
+  if (attacksKing) return undefined
+  const isPinnedToKing = describePin(move)?.endsWith('to the king')
+  return `attacks ${targets[0]}${isPinnedToKing ? ', which is pinned to the king' : ''}`
+}
+
+// When a piece gets out of an attack, and the one behind it gets lost.
+function describeSkewer(move: Move): string | undefined {
+  for (const [front, back] of findLinedUpPieces(move)) {
+    const isFrontWorthMore = PIECE_VALUES[front.type] > PIECE_VALUES[back.type]
+    if (isFrontWorthMore && isOneAlwaysLost(move, front, back)) {
+      return `attacks ${nameKingOrPiece(front)}, and the ${namePlaced(back)} is behind it (a skewer)`
+    }
+  }
+  return undefined
+}
+
+// Tries every reply, and checks that one of the two pieces can still be won.
+function isOneAlwaysLost(move: Move, front: PlacedPiece, back: PlacedPiece): boolean {
+  const replies = new Chess(move.after).moves({ verbose: true })
+  return replies.every((reply) =>
+    findCaptures(reply.after).some(({ move: capture, gain }) => {
+      // The front piece can also take the attacker and get taken back.
+      if (capture.to === move.to) return gain - PIECE_VALUES[move.piece] >= MIN_PIECE_GAIN
+      const takesOne = capture.to === front.square || capture.to === back.square
+      return capture.from === move.to && takesOne && gain >= MIN_PIECE_GAIN
+    }),
+  )
+}
+
+// When a piece can't move, because something worth more is behind it.
+export function describePin(move: Move): string | undefined {
+  if (canBeTaken(move.after, move.to)) return undefined
+
+  for (const [front, back] of findLinedUpPieces(move)) {
+    const isBackWorthMore = PIECE_VALUES[back.type] > PIECE_VALUES[front.type]
+    if (front.type === 'p' || !isBackWorthMore) continue
+    if (back.type === 'k' || isLostWithout(move, front, back)) {
+      return `pins the ${namePlaced(front)} to ${nameKingOrPiece(back)}`
+    }
+  }
+  return undefined
+}
+
+// Pairs of enemy pieces where one is right behind the other, seen from the piece
+// that just moved.
+function findLinedUpPieces(move: Move): [PlacedPiece, PlacedPiece][] {
+  return getPiecesOnLines(new Chess(move.after), move.to).flatMap(([front, back]) => {
+    const areBothEnemies = front && back && front.color !== move.color && back.color !== move.color
+    return areBothEnemies ? [[front, back] as [PlacedPiece, PlacedPiece]] : []
+  })
+}
+
+// If the back piece could be won once the front one is gone.
+function isLostWithout(move: Move, front: PlacedPiece, back: PlacedPiece): boolean {
+  const game = new Chess(switchTurn(move.after))
+  game.remove(front.square)
+  return findCaptures(game.fen()).some(
+    ({ move: capture, gain }) =>
+      capture.from === move.to && capture.to === back.square && gain >= MIN_PIECE_GAIN,
+  )
+}
+
+// The pieces that the player could win if they got to move again.
+function findThreatenedPieces(move: Move): RatedCapture[] {
+  return findCaptures(switchTurn(move.after)).filter(({ gain }) => gain >= MIN_PIECE_GAIN)
+}
+
+function canBeTaken(fen: string, square: Square): boolean {
+  return findCaptures(fen).some((capture) => capture.move.to === square && capture.gain > 0)
+}
+
+// It's the opponent's turn after a move, so their king is the one to move.
+function getOpponentKing(game: Chess): PlacedPiece {
+  const square = game.findPiece({ type: 'k', color: game.turn() })[0]
+  return { type: 'k', color: game.turn(), square }
+}
+
+function nameTarget({ move }: RatedCapture): string {
+  return `the ${PIECE_NAMES[move.captured!]} on ${move.to}`
+}
+
+function namePlaced({ type, square }: PlacedPiece): string {
+  return `${PIECE_NAMES[type]} on ${square}`
+}
+
+function nameAt(game: Chess, square: Square): string {
+  return namePlaced({ ...game.get(square)!, square })
+}
+
+function nameKingOrPiece(piece: PlacedPiece): string {
+  return piece.type === 'k' ? 'the king' : `the ${namePlaced(piece)}`
 }
 
 function describeRescue(move: Move): string | undefined {

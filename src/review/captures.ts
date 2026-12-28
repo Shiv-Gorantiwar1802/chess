@@ -17,9 +17,12 @@ export function getCaptureGain(game: Chess, capture: Move): number {
   const capturedValue = capture.captured ? PIECE_VALUES[capture.captured] : 0
 
   game.move(capture)
+  // Making the full list of moves is slow, so only the pieces that attack the
+  // square get checked.
   const recaptures = game
-    .moves({ verbose: true })
-    .filter((move) => move.to === capture.to && move.captured)
+    .attackers(capture.to, game.turn())
+    .flatMap((square) => game.moves({ square, verbose: true }))
+    .filter((move) => move.to === capture.to)
     // The cheapest piece takes back first.
     .sort((a, b) => PIECE_VALUES[a.piece] - PIECE_VALUES[b.piece])
   // Nobody has to take back, so it never counts as less than 0.
@@ -31,15 +34,27 @@ export function getCaptureGain(game: Chess, capture: Move): number {
 
 export type RatedCapture = { move: Move; gain: number }
 
+// The explanations ask about the same few positions many times, so this keeps the
+// answers for the latest ones.
+const captureCache = new Map<string, RatedCapture[]>()
+const MAX_CACHE_SIZE = 500
+
 // Every capture for the side to move, with the one that wins the most first.
 export function findCaptures(fen: string): RatedCapture[] {
+  const cachedCaptures = captureCache.get(fen)
+  if (cachedCaptures) return cachedCaptures
+
   const game = new Chess(fen)
-  return game
+  const captures = game
     .moves({ verbose: true })
     // After switchTurn the king can look like it can be taken.
     .filter((move) => move.captured && move.captured !== 'k')
     .map((move) => ({ move, gain: getCaptureGain(game, move) }))
     .sort((a, b) => b.gain - a.gain)
+
+  if (captureCache.size >= MAX_CACHE_SIZE) captureCache.clear()
+  captureCache.set(fen, captures)
+  return captures
 }
 
 // The same position, but with the other side to move. It answers "what could

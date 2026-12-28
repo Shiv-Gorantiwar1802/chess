@@ -3,7 +3,7 @@ import { formatMoves, type EngineLine } from '../engine/uci.ts'
 import { PIECE_VALUES } from './captures.ts'
 import { getSacrificedMaterial } from './gradeMove.ts'
 import { isBadGrade, type Grade } from './grades.ts'
-import { describePurpose, describeThreat } from './tactics.ts'
+import { describePin, describePurpose, describeQuietIdea, describeThreat } from './tactics.ts'
 
 // How many moves of an engine line to look at. Later ones are mostly guesses.
 const MAX_LINE_LENGTH = 6
@@ -42,7 +42,8 @@ function explainGoodMove(input: ExplanationInput): string {
   const { move, previousMove, grade, linesBefore, lineAfter, legalMoveCount } = input
   if (legalMoveCount === 1) return 'It was the only legal move.'
 
-  const purpose = describePurpose(move, lineAfter?.score, previousMove)
+  const purpose =
+    describePurpose(move, lineAfter?.score, previousMove) ?? describeQuietIdea(move)
   const reason = purpose && `It ${purpose}.`
 
   if (grade === 'brilliant') {
@@ -88,9 +89,12 @@ function describeProblem(move: Move, lineAfter: EngineLine): string {
     return `${opponent} has ${reply.san}, which ${threat}.`
   }
   const material = countMaterialWon(move.after, lineAfter, move)
-  return material >= MIN_MATERIAL
-    ? `${opponent} wins ${material} points of material: ${formatLine(lineAfter, move.after)}.`
-    : `${opponent}'s best answer goes ${formatLine(lineAfter, move.after, SHORT_LINE_LENGTH)}.`
+  if (material >= MIN_MATERIAL) {
+    return `${opponent} wins ${material} points of material: ${formatLine(lineAfter, move.after)}.`
+  }
+  const pin = describePin(reply)
+  if (pin) return `${opponent} has ${reply.san}, which ${pin}.`
+  return `${opponent}'s best answer goes ${formatLine(lineAfter, move.after, SHORT_LINE_LENGTH)}.`
 }
 
 // Says what the engine's first choice does.
@@ -100,9 +104,12 @@ export function describeBestMove(fen: string, bestLine: EngineLine, previousMove
   if (purpose) return `It ${purpose}.`
 
   const material = countMaterialWon(fen, bestLine, previousMove)
-  return material >= MIN_MATERIAL
-    ? `It wins ${material} points of material: ${formatLine(bestLine, fen)}.`
-    : `The engine's line goes ${formatLine(bestLine, fen, SHORT_LINE_LENGTH)}.`
+  if (material >= MIN_MATERIAL) {
+    return `It wins ${material} points of material: ${formatLine(bestLine, fen)}.`
+  }
+  const idea = describeQuietIdea(bestMove)
+  if (idea) return `It ${idea}.`
+  return `The engine's line goes ${formatLine(bestLine, fen, SHORT_LINE_LENGTH)}.`
 }
 
 // Plays out the engine's line and counts how much the side to move wins, minus
