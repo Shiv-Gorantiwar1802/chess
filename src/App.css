@@ -1,10 +1,45 @@
 main {
   display: grid;
+  grid-template-areas:
+    'evaluation board panel'
+    '. game-bar panel';
+  grid-template-columns: auto auto auto;
   align-content: center;
   justify-content: center;
-  gap: calc(var(--board-size) * 0.05);
+  gap: calc(var(--board-size) * 0.05) 12px;
+  box-sizing: border-box;
   min-height: 100vh;
   min-height: 100dvh;
+  padding: 12px 0;
+}
+
+.evaluation-bar {
+  grid-area: evaluation;
+}
+
+.board-frame {
+  grid-area: board;
+}
+
+.game-bar {
+  grid-area: game-bar;
+}
+
+.engine-panel {
+  grid-area: panel;
+  align-self: start;
+}
+
+/* On small screens the panel goes under the board. */
+@media (max-width: 900px) {
+  main {
+    grid-template-areas:
+      'evaluation board'
+      'game-bar game-bar'
+      'panel panel';
+    grid-template-columns: auto auto;
+    column-gap: 6px;
+  }
 }
 
 .game-bar {

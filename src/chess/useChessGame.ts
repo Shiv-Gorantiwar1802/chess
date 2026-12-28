@@ -7,6 +7,8 @@ export type PlayedMove = {
   promotion?: PieceSymbol
 }
 
+export type GameResult = '1-0' | '0-1' | '½-½'
+
 // Keeps the list of moves as the only state, and replays them to get the
 // current position. A Chess object changes in place, so React wouldn't notice
 // if it was the state. It also makes undo as easy as dropping the last move.
@@ -14,10 +16,10 @@ export function useChessGame() {
   const [playedMoves, setPlayedMoves] = useState<PlayedMove[]>([])
 
   const game = useMemo(() => replayMoves(playedMoves), [playedMoves])
-  const isGameOver = game.isGameOver()
+  const result = getResult(game)
 
   // chess.js still returns moves after some draws, so check for the end first.
-  const legalMoves: Move[] = isGameOver ? [] : game.moves({ verbose: true })
+  const legalMoves: Move[] = result ? [] : game.moves({ verbose: true })
 
   return {
     fen: game.fen(),
@@ -26,6 +28,7 @@ export function useChessGame() {
     checkedKingSquare: game.inCheck()
       ? game.findPiece({ type: 'k', color: game.turn() })[0]
       : undefined,
+    result,
     statusText: getStatusText(game),
     playMove: (move: PlayedMove) => setPlayedMoves([...playedMoves, move]),
     undoMove: () => setPlayedMoves(playedMoves.slice(0, -1)),
@@ -38,6 +41,13 @@ function replayMoves(moves: PlayedMove[]): Chess {
   const game = new Chess()
   moves.forEach((move) => game.move(move))
   return game
+}
+
+function getResult(game: Chess): GameResult | undefined {
+  if (!game.isGameOver()) return undefined
+  if (!game.isCheckmate()) return '½-½'
+  // The side to move is the one that got checkmated.
+  return game.turn() === 'w' ? '0-1' : '1-0'
 }
 
 function getStatusText(game: Chess): string {

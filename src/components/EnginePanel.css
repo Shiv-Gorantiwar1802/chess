@@ -1,0 +1,110 @@
+.engine-panel {
+  --line-height: 58px;
+
+  box-sizing: border-box;
+  width: var(--panel-width);
+  padding: 16px;
+  border-radius: 8px;
+  background: #1f2229;
+}
+
+.engine-panel header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.engine-panel h2 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.engine-panel header p,
+.engine-settings p,
+.engine-panel footer {
+  margin: 0;
+  color: #a9adb7;
+  font-size: 13px;
+}
+
+.engine-panel ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.engine-panel li {
+  box-sizing: border-box;
+  display: flex;
+  gap: 10px;
+  height: var(--line-height);
+  padding: 9px 0;
+  border-top: 1px solid var(--board-frame);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.score {
+  flex: 0 0 46px;
+  height: 20px;
+  border-radius: 3px;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.score.white {
+  background: #f4f1e9;
+  color: var(--ink);
+}
+
+.score.black {
+  background: #41454f;
+  color: #f4f1e9;
+}
+
+/* Cuts the moves off after two lines of text. */
+.moves {
+  display: -webkit-box;
+  height: 40px;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.engine-settings {
+  display: grid;
+  gap: 10px;
+  padding: 14px 0;
+  border-top: 1px solid var(--board-frame);
+  border-bottom: 1px solid var(--board-frame);
+}
+
+.engine-settings label {
+  display: grid;
+  grid-template-columns: 48px 1fr 24px;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+
+.engine-settings input {
+  width: 100%;
+  margin: 0;
+  accent-color: var(--dark-square);
+}
+
+.engine-settings output {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.engine-panel footer {
+  padding-top: 12px;
+}
+
+.engine-panel a {
+  color: inherit;
+}

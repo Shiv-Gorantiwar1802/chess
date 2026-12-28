@@ -9,8 +9,11 @@
   --board-frame-side: #292c34;
   --text: #ecece8;
 
-  /* As big as fits on the screen with the buttons under it, up to 720px. */
-  --board-size: min(94vw, 100vh - 110px, 720px);
+  --evaluation-bar-width: 30px;
+  --panel-width: 340px;
+
+  /* As big as fits next to the panel and above the buttons, up to 720px. */
+  --board-size: min(100vw - 430px, 100vh - 130px, 720px);
 
   color-scheme: dark;
   font-family: system-ui, sans-serif;
@@ -20,4 +23,13 @@ body {
   margin: 0;
   background: var(--page-background);
   color: var(--text);
+}
+
+/* On small screens the panel is under the board, so the board gets the width. */
+@media (max-width: 900px) {
+  :root {
+    --evaluation-bar-width: 22px;
+    --board-size: min(100vw - 44px, 100vh - 130px, 720px);
+    --panel-width: calc(var(--board-size) + 28px);
+  }
 }

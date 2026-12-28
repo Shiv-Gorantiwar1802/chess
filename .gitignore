@@ -12,6 +12,9 @@ dist
 dist-ssr
 *.local
 
+# Copied from node_modules by scripts/copyEngine.mjs
+public/stockfish
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

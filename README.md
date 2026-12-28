@@ -1,6 +1,6 @@
 # Chess
 
-A chess website built with React and TypeScript. Right now you can play both sides of a full game on it, by clicking or dragging the pieces.
+A chess website built with React and TypeScript. Right now you can play both sides of a full game on it, by clicking or dragging the pieces, while Stockfish shows the evaluation and its best lines. You can change how deep it looks and how many lines it shows.
 
 The look is based on the 3D room on [my portfolio](https://shivgorantiwar.vercel.app). The pieces are original SVG drawings, not from an existing piece set.
 
@@ -13,15 +13,25 @@ npm install
 npm run dev
 ```
 
+The install takes a bit longer than usual because the full Stockfish engine is about 95 MB. It isn't in the repo. `scripts/copyEngine.mjs` copies it from `node_modules` before the site starts.
+
 ## How it's organized
 
 - `src/chess/position.ts` turns a FEN string (the standard text format for chess positions) into an 8x8 array of pieces.
 - `src/chess/useChessGame.ts` keeps the list of moves played and works out the current position from it. The rules themselves come from [chess.js](https://github.com/jhlywa/chess.js).
+- `src/engine/StockfishEngine.ts` runs Stockfish in a web worker and makes sure only one search runs at a time.
+- `src/engine/uci.ts` reads the engine's text output and writes its moves the normal way.
+- `src/engine/useEngineAnalysis.ts` connects the engine to React.
 - `src/components/Chessboard.tsx` draws the board and handles clicking and dragging.
 - `src/components/PromotionPicker.tsx` is the menu for picking a piece when a pawn promotes.
+- `src/components/EvaluationBar.tsx` and `src/components/EnginePanel.tsx` show the results.
 - `src/components/PieceIcon.tsx` has the SVG drawing for each piece.
 
 ## Next
 
 - Importing games from chess.com
-- Finding mistakes with Stockfish
+- Finding the mistakes in a game
+
+## License
+
+GPL v3, see [LICENSE](LICENSE). The engine is [Stockfish.js 19.0.2](https://github.com/nmrugg/stockfish.js/tree/v19.0.2), which is also GPL v3 and is used unmodified.
