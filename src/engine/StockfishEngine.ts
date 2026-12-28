@@ -18,6 +18,8 @@ export type Search = {
   depth: number
   lineCount: number
   onLine: (line: EngineLine) => void
+  // Runs when the search reaches its depth, but not if it gets stopped early.
+  onDone?: () => void
 }
 
 // Runs Stockfish in a web worker, so the page doesn't freeze while it thinks.
@@ -25,6 +27,7 @@ export class StockfishEngine {
   private worker: Worker
   private currentSearch: Search | null = null
   private nextSearch: Search | null = null
+  private isStopping = false
 
   private onReady: () => void
 
@@ -52,7 +55,7 @@ export class StockfishEngine {
   analyze(search: Search) {
     this.nextSearch = search
     if (this.currentSearch) {
-      this.send('stop')
+      this.stopCurrentSearch()
     } else {
       this.startNextSearch()
     }
@@ -60,11 +63,16 @@ export class StockfishEngine {
 
   stop() {
     this.nextSearch = null
-    if (this.currentSearch) this.send('stop')
+    if (this.currentSearch) this.stopCurrentSearch()
   }
 
   close() {
     this.worker.terminate()
+  }
+
+  private stopCurrentSearch() {
+    this.isStopping = true
+    this.send('stop')
   }
 
   private startNextSearch() {
@@ -84,12 +92,15 @@ export class StockfishEngine {
       return
     }
     if (message.startsWith('bestmove')) {
+      const onDone = this.isStopping ? undefined : this.currentSearch?.onDone
+      this.isStopping = false
       this.startNextSearch()
+      onDone?.()
       return
     }
 
     // Skip lines from a search that is about to be replaced or was stopped.
-    if (!this.currentSearch || this.nextSearch) return
+    if (!this.currentSearch || this.isStopping) return
     const isWhiteToMove = this.currentSearch.fen.split(' ')[1] === 'w'
     const line = parseInfoLine(message, isWhiteToMove)
     if (line) this.currentSearch.onLine(line)

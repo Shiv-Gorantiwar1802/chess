@@ -8,6 +8,7 @@ A chess website built with React and TypeScript. Right now you can play both sid
 - **Openings:** shows what strong players played in each position and how it turned out, up to move 20. You can also search 3,800 openings by name.
 - **Side variations:** playing a different move keeps the old line and adds a variation. They're also in the copied PGN.
 - **Games:** type a chess.com username to list that player's finished games, and click one to go through it.
+- **Review:** goes through a whole game with the engine, grades every move, says why it was good or bad, and gives both players an accuracy and an estimated rating. You can step through the key moves and try to find the better one yourself.
 - **PGN and FEN:** paste either one to load it, or copy the current game or position.
 
 The look is based on the 3D room on [my portfolio](https://shivgorantiwar.vercel.app). The pieces are original SVG drawings, not from an existing piece set.
@@ -34,16 +35,26 @@ The install takes a bit longer than usual because the full Stockfish engine is a
 - `src/engine/useEngineAnalysis.ts` connects the engine to React.
 - `src/openings` loads the openings database. `scripts/buildOpenings.mjs` is what built it, from Lichess tournament games.
 - `src/chesscom` loads games from chess.com's [public API](https://www.chess.com/news/view/published-data-api). It doesn't need a key or a login, and it only has finished games.
+- `src/review` is the game review:
+  - `reviewGame.ts` runs the engine on every position and puts the results together.
+  - `gradeMove.ts` picks the grade from how much winning chance the move lost.
+  - `explainMove.ts` and `tactics.ts` write the reasons, using the engine's lines and checks on the board. No AI service is involved.
+  - `accuracy.ts` has the accuracy and rating formulas.
 - `src/components/Chessboard.tsx` draws the board and handles clicking and dragging.
 - `src/components/useBoardMarks.ts` and `src/components/BoardArrows.tsx` handle the right-click highlights and arrows.
 - `src/components/PromotionPicker.tsx` is the menu for picking a piece when a pawn promotes.
 - `src/components/EvaluationBar.tsx` and `src/components/EnginePanel.tsx` show the results.
 - `src/components/PieceIcon.tsx` has the SVG drawing for each piece.
 
+## How close the review is to chess.com
+
+chess.com publishes the cutoffs for most of its move grades, and the review uses the same ones. It doesn't publish how it decides on brilliant, great, tricky and miss moves, or the accuracy formula, so those are my own versions. I fitted the accuracy to 130 games that chess.com had already scored. In games left out of the fit it's about 3 points off on average.
+
+The estimated rating is a rough guess. One game says very little about a rating, so it starts from the rating in the PGN and goes up or down with how well the player did.
+
 ## Next
 
-- Finding the mistakes in a game
-- Puzzles from those mistakes
+- Puzzles from the mistakes in your games
 
 ## License
 

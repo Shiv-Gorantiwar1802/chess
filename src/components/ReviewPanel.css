@@ -1,0 +1,119 @@
+.review-panel {
+  box-sizing: border-box;
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: #1f2229;
+  font-size: 14px;
+}
+
+.review-panel p {
+  margin: 0;
+  line-height: 20px;
+}
+
+.review-panel progress {
+  width: 100%;
+  accent-color: var(--dark-square);
+}
+
+.review-panel label {
+  color: #a9adb7;
+  font-size: 13px;
+}
+
+.review-panel select {
+  border: 1px solid #4a4e57;
+  border-radius: 4px;
+  background: var(--page-background);
+  color: inherit;
+  font: inherit;
+}
+
+.review-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.review-actions .main-action {
+  flex: 1;
+  border-color: var(--dark-square);
+  background: #45609f;
+  font-weight: 600;
+}
+
+.review-actions .main-action:hover:enabled {
+  background: #5370b5;
+}
+
+.move-comment {
+  display: grid;
+  gap: 8px;
+}
+
+.move-comment h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 15px;
+}
+
+.move-comment .grade-icon {
+  width: 24px;
+  height: 24px;
+}
+
+.move-comment .score-after {
+  margin-left: auto;
+  color: #a9adb7;
+  font-size: 13px;
+}
+
+.review-report {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.review-report th,
+.review-report td {
+  padding: 2px 0;
+  text-align: center;
+}
+
+.review-report tbody th {
+  color: #a9adb7;
+  font-weight: 400;
+  text-align: left;
+}
+
+/* Long usernames wrap, so they don't push the table out of the panel. */
+.review-report thead th {
+  max-width: 90px;
+  overflow-wrap: anywhere;
+}
+
+.review-report tbody + tbody tr:first-child > * {
+  padding-top: 8px;
+}
+
+.review-report .accuracy td {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.review-report .phase {
+  text-transform: capitalize;
+}
+
+.review-report .grade-icon {
+  display: block;
+  width: 18px;
+  height: 18px;
+  margin: 0 auto;
+}

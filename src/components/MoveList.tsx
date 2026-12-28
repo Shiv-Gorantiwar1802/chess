@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react'
 import { getMoveTextParts } from '../chess/moveText.ts'
 import { START_ID, type MoveTree } from '../chess/moveTree.ts'
+import { isKeyGrade, type Grade } from '../review/grades.ts'
+import { GradeIcon } from './GradeIcon.tsx'
 import './MoveList.css'
 
 type MoveListProps = {
@@ -8,6 +10,8 @@ type MoveListProps = {
   // The move that's on the board right now.
   currentId: number
   isInSideVariation: boolean
+  // The grades from the review, by node id.
+  grades: Map<number, Grade>
   onSelect: (nodeId: number) => void
   onPromote: () => void
   onDelete: () => void
@@ -17,6 +21,7 @@ export function MoveList({
   tree,
   currentId,
   isInSideVariation,
+  grades,
   onSelect,
   onPromote,
   onDelete,
@@ -49,6 +54,7 @@ export function MoveList({
               </span>
             )
           }
+          const grade = grades.get(part.nodeId)
           return (
             <span key={index} className={className}>
               {part.numberText && `${part.numberText} `}
@@ -58,6 +64,8 @@ export function MoveList({
                 onClick={() => onSelect(part.nodeId)}
               >
                 {part.san}
+                {/* Icons on every move would be too much. */}
+                {grade && isKeyGrade(grade) && <GradeIcon grade={grade} />}
               </button>{' '}
             </span>
           )

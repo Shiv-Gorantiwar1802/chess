@@ -46,6 +46,13 @@
   cursor: pointer;
 }
 
+.move-list .grade-icon {
+  width: 14px;
+  height: 14px;
+  margin-left: 3px;
+  vertical-align: -2px;
+}
+
 .move-list button:hover {
   background: var(--board-frame);
 }

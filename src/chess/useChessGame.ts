@@ -24,6 +24,8 @@ const NEW_GAME = createTree(DEFAULT_POSITION)
 // the state.
 export function useChessGame() {
   const [tree, setTree] = useState<MoveTree>(NEW_GAME)
+  // Goes up every time a different game gets loaded.
+  const [gameId, setGameId] = useState(0)
   // The move that's on the board right now.
   const [currentId, setCurrentId] = useState(START_ID)
 
@@ -35,13 +37,14 @@ export function useChessGame() {
   // chess.js still returns moves after some draws, so check for the end first.
   const legalMoves: Move[] = result ? [] : game.moves({ verbose: true })
 
-  function playMove(move: PlayedMove | string) {
-    const added = addMove(tree, currentId, move)
+  function playMoveFrom(nodeId: number, move: PlayedMove | string) {
+    const added = addMove(tree, nodeId, move)
     setTree(added.tree)
     setCurrentId(added.nodeId)
   }
 
   function loadTree(newTree: MoveTree) {
+    setGameId(gameId + 1)
     setTree(newTree)
     setCurrentId(getEndOfLine(newTree, START_ID))
   }
@@ -71,6 +74,7 @@ export function useChessGame() {
     fen: game.fen(),
     // Every position from the start of the game to the one on the board.
     fensSoFar: path.map((node) => node.fen),
+    gameId,
     tree,
     currentId,
     isAtStart: currentId === START_ID,
@@ -83,7 +87,10 @@ export function useChessGame() {
       : undefined,
     result,
     statusText: getStatusText(game),
-    playMove,
+    playMove: (move: PlayedMove | string) => playMoveFrom(currentId, move),
+    playMoveFrom,
+    // The moves of the game itself, without the side variations.
+    getMainLine: () => getPath(tree, getEndOfLine(tree, START_ID)),
     goToMove: setCurrentId,
     goToStart: () => setCurrentId(START_ID),
     goBack: () => setCurrentId(currentNode.parentId ?? START_ID),

@@ -1,11 +1,13 @@
-import { useRef, useState, type PointerEvent } from 'react'
+import { useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 import type { Move, PieceSymbol, Square } from 'chess.js'
 import type { BoardPosition } from '../chess/position.ts'
 import type { PlayedMove } from '../chess/moveTree.ts'
+import { getGradeInfo, type Grade } from '../review/grades.ts'
 import { BoardArrows } from './BoardArrows.tsx'
+import { GradeIcon } from './GradeIcon.tsx'
 import { PieceIcon } from './PieceIcon.tsx'
 import { PromotionPicker } from './PromotionPicker.tsx'
-import { useBoardMarks } from './useBoardMarks.ts'
+import { useBoardMarks, type BoardMark } from './useBoardMarks.ts'
 import './Chessboard.css'
 
 const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']
@@ -28,6 +30,10 @@ type ChessboardProps = {
   position: BoardPosition
   legalMoves: Move[]
   lastMove?: PlayedMove
+  // The last move's grade, if the game has been reviewed.
+  lastMoveGrade?: Grade
+  // Gets an arrow, to show what would have been better.
+  suggestedMove?: PlayedMove
   checkedKingSquare?: Square
   // True when Black is at the bottom.
   isFlipped: boolean
@@ -38,6 +44,8 @@ export function Chessboard({
   position,
   legalMoves,
   lastMove,
+  lastMoveGrade,
+  suggestedMove,
   checkedKingSquare,
   isFlipped,
   onMove,
@@ -59,6 +67,9 @@ export function Chessboard({
   // In the order they show up on the screen, from the top left.
   const files = isFlipped ? FILES.toReversed() : FILES
   const ranks = isFlipped ? RANKS.toReversed() : RANKS
+
+  const arrows = visibleMarks.filter((mark) => mark.from !== mark.to)
+  if (suggestedMove) arrows.unshift(getSuggestedArrow(suggestedMove))
 
   const canMoveFrom = (square: Square) =>
     legalMoves.some((move) => move.from === square)
@@ -164,11 +175,17 @@ export function Chessboard({
     setPendingPromotion(null)
   }
 
+  // The CSS mixes this color into the squares of the last move.
+  const gradeStyle = lastMoveGrade
+    ? ({ '--grade-color': getGradeInfo(lastMoveGrade).color } as CSSProperties)
+    : undefined
+
   return (
     <div className="board-frame">
       <div
         ref={boardRef}
         className="chessboard"
+        style={gradeStyle}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
@@ -194,7 +211,7 @@ export function Chessboard({
               (rowIndex + columnIndex) % 2 === 0 ? 'light' : 'dark',
             ]
             if (square === lastMove?.from || square === lastMove?.to) {
-              classNames.push('last-move')
+              classNames.push(lastMoveGrade ? 'graded-move' : 'last-move')
             }
             if (square === selectedSquare) classNames.push('selected')
             if (square === checkedKingSquare) classNames.push('in-check')
@@ -235,13 +252,16 @@ export function Chessboard({
                     <PieceIcon piece={piece} />
                   </span>
                 )}
+                {lastMoveGrade && square === lastMove?.to && (
+                  <GradeIcon grade={lastMoveGrade} />
+                )}
               </button>
             )
           }),
         )}
 
         <BoardArrows
-          arrows={visibleMarks.filter((mark) => mark.from !== mark.to)}
+          arrows={arrows}
           getSquareCenter={getSquareCenter}
         />
 
@@ -257,6 +277,10 @@ export function Chessboard({
       </div>
     </div>
   )
+}
+
+function getSuggestedArrow({ from, to }: PlayedMove): BoardMark {
+  return { from, to, color: 'green' }
 }
 
 function getSquareName(file: string, rank: number): Square {

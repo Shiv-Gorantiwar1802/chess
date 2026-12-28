@@ -62,6 +62,36 @@
   background-color: #b9a566;
 }
 
+.square.light.graded-move {
+  background-color: color-mix(in srgb, var(--grade-color) 55%, var(--light-square));
+}
+
+.square.dark.graded-move {
+  background-color: color-mix(in srgb, var(--grade-color) 60%, var(--dark-square));
+}
+
+/* Sits on the corner of the square, a bit over the edge. */
+.square .grade-icon {
+  position: absolute;
+  top: -10%;
+  right: -10%;
+  z-index: 1;
+  width: 40%;
+  height: 40%;
+  pointer-events: none;
+}
+
+/* On the edges of the board it stays inside, so the frame doesn't cut it. */
+.square[data-square$='8'] .grade-icon,
+.square[data-square$='1'] .grade-icon {
+  top: 2%;
+}
+
+.square[data-square^='a'] .grade-icon,
+.square[data-square^='h'] .grade-icon {
+  right: 2%;
+}
+
 .square.light.selected,
 .square.dark.selected {
   background-color: #efd083;

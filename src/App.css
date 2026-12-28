@@ -99,6 +99,7 @@ button {
 
 .game-bar button,
 .move-actions button,
+.review-actions button,
 .games-panel form button,
 .import-export button {
   padding: 7px 12px;
@@ -109,6 +110,7 @@ button {
 
 .game-bar button:hover:enabled,
 .move-actions button:hover:enabled,
+.review-actions button:hover:enabled,
 .games-panel form button:hover:enabled,
 .import-export button:hover {
   background: var(--board-frame);
@@ -116,6 +118,7 @@ button {
 
 .game-bar button:disabled,
 .move-actions button:disabled,
+.review-actions button:disabled,
 .games-panel button:disabled {
   opacity: 0.45;
   cursor: default;
