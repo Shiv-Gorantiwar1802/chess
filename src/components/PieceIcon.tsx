@@ -123,8 +123,7 @@ export function PieceIcon({ piece }: PieceIconProps) {
     <svg
       className="piece-icon"
       viewBox="1.5 0 45 45"
-      role="img"
-      aria-label={`${piece.color} ${piece.type}`}
+      aria-hidden="true"
     >
       <path d={shape.outline} fill={colors.fill} />
       <path d={shape.shadow} fill={colors.shadow} />

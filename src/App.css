@@ -1,0 +1,39 @@
+main {
+  display: grid;
+  align-content: center;
+  justify-content: center;
+  gap: calc(var(--board-size) * 0.05);
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.game-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.game-bar p {
+  flex: 1;
+  margin: 0;
+  font-weight: 600;
+}
+
+.game-bar button {
+  padding: 8px 14px;
+  border: 1px solid #4a4e57;
+  border-radius: 6px;
+  background: var(--board-frame-side);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.game-bar button:hover:enabled {
+  background: var(--board-frame);
+}
+
+.game-bar button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}

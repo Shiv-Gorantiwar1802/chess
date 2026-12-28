@@ -7,6 +7,10 @@
   --dark-square: #5f7bbf;
   --board-frame: #3b3f49;
   --board-frame-side: #292c34;
+  --text: #ecece8;
+
+  /* As big as fits on the screen with the buttons under it, up to 720px. */
+  --board-size: min(94vw, 100vh - 110px, 720px);
 
   color-scheme: dark;
   font-family: system-ui, sans-serif;
@@ -15,11 +19,5 @@
 body {
   margin: 0;
   background: var(--page-background);
-}
-
-main {
-  display: grid;
-  place-items: center;
-  min-height: 100vh;
-  min-height: 100dvh;
+  color: var(--text);
 }

@@ -1,0 +1,39 @@
+.promotion-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: rgb(0 0 0 / 45%);
+}
+
+.promotion-choices {
+  position: absolute;
+  display: flex;
+  width: 12.5%;
+  height: 50%;
+  background: #f4f1e9;
+}
+
+/* Starts from the square the pawn is moving to, with the queen closest. */
+.promotion-choices.white {
+  top: 0;
+  flex-direction: column;
+}
+
+.promotion-choices.black {
+  bottom: 0;
+  flex-direction: column-reverse;
+}
+
+.promotion-choices button {
+  position: relative;
+  flex: 1;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.promotion-choices button:hover,
+.promotion-choices button:focus-visible {
+  background: var(--dark-square);
+}

@@ -1,11 +1,7 @@
-.chessboard {
-  /* As big as fits on the screen, up to 720px. */
-  --board-size: min(94vw, 88vh, 720px);
+.board-frame {
   --frame-width: calc(var(--board-size) * 0.02);
 
   box-sizing: border-box;
-  display: grid;
-  grid-template: repeat(8, minmax(0, 1fr)) / repeat(8, minmax(0, 1fr));
   width: var(--board-size);
   height: var(--board-size);
   border: var(--frame-width) solid var(--board-frame);
@@ -15,18 +11,93 @@
   box-shadow: 0 var(--frame-width) 0 2px var(--board-frame-side);
 }
 
+.chessboard {
+  position: relative;
+  display: grid;
+  grid-template: repeat(8, minmax(0, 1fr)) / repeat(8, minmax(0, 1fr));
+  height: 100%;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
 .square {
   position: relative;
+  padding: 0;
+  border: 0;
+  font-family: inherit;
 }
 
 .square.light {
-  background: var(--light-square);
+  background-color: var(--light-square);
   color: #3f5897;
 }
 
 .square.dark {
-  background: var(--dark-square);
+  background-color: var(--dark-square);
   color: #f4f1e9;
+}
+
+.square.movable {
+  cursor: grab;
+  /* Stops the page from scrolling when you drag a piece on a phone. */
+  touch-action: none;
+}
+
+.square.legal-target {
+  cursor: pointer;
+}
+
+.square:focus-visible {
+  outline: 3px solid #ffe2a8;
+  outline-offset: -3px;
+}
+
+/* The yellow is the lamp light from the room. */
+.square.light.last-move {
+  background-color: #dccb98;
+}
+
+.square.dark.last-move {
+  background-color: #b9a566;
+}
+
+.square.light.selected,
+.square.dark.selected {
+  background-color: #efd083;
+}
+
+.square.in-check {
+  background-image: radial-gradient(#d9434e 35%, transparent 80%);
+}
+
+/* A dot on empty squares you can move to, and a ring on pieces you can take. */
+.square.legal-target::after {
+  content: '';
+  position: absolute;
+  inset: 35%;
+  border-radius: 50%;
+  background: rgb(34 37 43 / 35%);
+}
+
+.square.legal-target.occupied::after {
+  inset: 3%;
+  border: calc(var(--board-size) * 0.009) solid rgb(34 37 43 / 45%);
+  background: none;
+}
+
+.piece {
+  position: absolute;
+  inset: 0;
+}
+
+.square.dragged {
+  z-index: 2;
+  cursor: grabbing;
+}
+
+.square.dragged .piece {
+  pointer-events: none;
 }
 
 .rank-label,
@@ -35,6 +106,7 @@
   font-size: clamp(9px, calc(var(--board-size) * 0.02), 14px);
   font-weight: 700;
   line-height: 1;
+  pointer-events: none;
 }
 
 .rank-label {
