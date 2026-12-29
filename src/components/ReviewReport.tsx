@@ -18,54 +18,47 @@ export function ReviewReport({ review: { players }, headers }: ReviewReportProps
   }
 
   return (
-    <table className="review-report">
-      <thead>
-        <tr>
-          <td />
-          <th scope="col">{getName('w')}</th>
-          <td />
-          <th scope="col">{getName('b')}</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr className="accuracy">
-          <th scope="row">Accuracy</th>
-          <td>{formatAccuracy(players.w.accuracy)}</td>
-          <td />
-          <td>{formatAccuracy(players.b.accuracy)}</td>
-        </tr>
-        <tr title="How strong the play looks in this one game. It's a rough guess that starts from the player's real rating.">
-          <th scope="row">Estimated rating</th>
-          <td>{players.w.estimatedRating ?? '-'}</td>
-          <td />
-          <td>{players.b.estimatedRating ?? '-'}</td>
-        </tr>
-      </tbody>
-      <tbody>
-        {GRADES.map(({ grade, label }) => (
-          <tr key={grade}>
-            <th scope="row">{label}</th>
-            <td>{players.w.gradeCounts[grade] ?? 0}</td>
-            <td>
-              <GradeIcon grade={grade} />
-            </td>
-            <td>{players.b.gradeCounts[grade] ?? 0}</td>
-          </tr>
+    <>
+      <div className="player-scores">
+        {(['w', 'b'] as const).map((color) => (
+          <div key={color} className={color === 'w' ? 'white' : 'black'}>
+            <h3>{getName(color)}</h3>
+            <p className="accuracy">{formatAccuracy(players[color].accuracy)}</p>
+            <p>Accuracy</p>
+            <p title="How strong the play looks in this one game. It's a rough guess that starts from the player's real rating.">
+              Est. rating <strong>{players[color].estimatedRating ?? '-'}</strong>
+            </p>
+          </div>
         ))}
-      </tbody>
-      <tbody>
-        {PHASES.map((phase) => (
-          <tr key={phase}>
-            <th scope="row" className="phase">
-              {phase}
-            </th>
-            <td>{formatAccuracy(players.w.phaseAccuracy[phase])}</td>
-            <td />
-            <td>{formatAccuracy(players.b.phaseAccuracy[phase])}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+      </div>
+
+      <table className="review-report">
+        <tbody>
+          {GRADES.map(({ grade, label }) => (
+            <tr key={grade}>
+              <th scope="row">{label}</th>
+              <td>{players.w.gradeCounts[grade] ?? 0}</td>
+              <td>
+                <GradeIcon grade={grade} />
+              </td>
+              <td>{players.b.gradeCounts[grade] ?? 0}</td>
+            </tr>
+          ))}
+        </tbody>
+        <tbody>
+          {PHASES.map((phase) => (
+            <tr key={phase}>
+              <th scope="row" className="phase">
+                {phase}
+              </th>
+              <td>{formatAccuracy(players.w.phaseAccuracy[phase])}</td>
+              <td />
+              <td>{formatAccuracy(players.b.phaseAccuracy[phase])}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </>
   )
 }
 

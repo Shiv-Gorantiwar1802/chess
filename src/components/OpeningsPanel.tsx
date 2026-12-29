@@ -35,6 +35,7 @@ export function OpeningsPanel({ fensSoFar, onPlayMove, onOpenLine }: OpeningsPan
   return (
     <section className="openings-panel" aria-label="Openings">
       <input
+        className="text-field"
         type="search"
         value={searchText}
         placeholder="Search, like Najdorf or B90"

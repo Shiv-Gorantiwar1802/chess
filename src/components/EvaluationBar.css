@@ -3,7 +3,7 @@
   box-sizing: border-box;
   width: var(--evaluation-bar-width);
   height: var(--board-size);
-  border-radius: 4px;
+  border-radius: 6px;
   overflow: hidden;
   background: #41454f;
 }
@@ -12,14 +12,14 @@
   position: absolute;
   bottom: 0;
   width: 100%;
-  background: #f4f1e9;
+  background: var(--paper);
   transition: height 400ms ease-out;
 }
 
 .evaluation-bar span {
   position: absolute;
   width: 100%;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 700;
   text-align: center;
   white-space: nowrap;
@@ -32,7 +32,7 @@
 
 .evaluation-bar .black-ahead {
   top: 6px;
-  color: #f4f1e9;
+  color: var(--paper);
 }
 
 /* White's side of the bar is always on White's side of the board. */
@@ -53,5 +53,12 @@
 @media (prefers-reduced-motion: reduce) {
   .white-share {
     transition: none;
+  }
+}
+
+/* Too narrow for the number on a phone. The panel shows the score anyway. */
+@media (max-width: 900px) {
+  .evaluation-bar span {
+    display: none;
   }
 }

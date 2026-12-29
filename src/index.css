@@ -1,22 +1,41 @@
+/* The same font as my portfolio. */
+@font-face {
+  font-family: Archivo;
+  src: url('./fonts/archivo.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
 /* The blue and gray from the 3D room on my portfolio, toned down so the board
    is easy to look at for a whole game. */
 :root {
-  --page-background: #16181d;
+  --page-background: #14161b;
+  --surface: #1e2129;
+  --surface-low: #191b22;
+  --surface-high: #2b2f3a;
+  --surface-hover: #363b48;
+  --line: #2d313c;
+  --text: #ecece8;
+  --text-dim: #a5aab6;
   --ink: #22252b;
+  --paper: #f4f1e9;
+  --accent: #8ba3f8;
+  --lamp: #efd083;
+
   --light-square: #cbc8c1;
   --dark-square: #5f7bbf;
   --board-frame: #3b3f49;
   --board-frame-side: #292c34;
-  --text: #ecece8;
 
-  --evaluation-bar-width: 30px;
-  --panel-width: 340px;
+  --evaluation-bar-width: 24px;
+  --panel-width: 390px;
+  --player-height: 38px;
 
-  /* As big as fits next to the panel and above the buttons, up to 720px. */
-  --board-size: min(100vw - 430px, 100vh - 130px, 720px);
+  /* As big as fits next to the panel and between the players, up to 760px. */
+  --board-size: min(100vw - 480px, 100vh - 130px, 760px);
 
   color-scheme: dark;
-  font-family: system-ui, sans-serif;
+  font-family: Archivo, system-ui, sans-serif;
 }
 
 body {
@@ -28,8 +47,137 @@ body {
 /* On small screens the panel is under the board, so the board gets the width. */
 @media (max-width: 900px) {
   :root {
-    --evaluation-bar-width: 22px;
-    --board-size: min(100vw - 44px, 100vh - 130px, 720px);
-    --panel-width: calc(var(--board-size) + 28px);
+    --evaluation-bar-width: 14px;
+    --board-size: min(100vw - 26px, 100vh - 190px, 720px);
+    --panel-width: 100%;
   }
+}
+
+button {
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+:is(button, a, input, textarea, select):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Buttons have a front edge like the board does, and pressing one pushes it in. */
+.button {
+  --edge-color: #15171c;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 7px;
+  background: var(--surface-high);
+  box-shadow: 0 3px 0 var(--edge-color);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.button:hover:enabled {
+  background: var(--surface-hover);
+}
+
+.button:active:enabled {
+  box-shadow: 0 1px 0 var(--edge-color);
+  transform: translateY(2px);
+}
+
+.button:disabled {
+  color: #6d7280;
+}
+
+.button.primary {
+  --edge-color: #263f8a;
+
+  background: #4467cc;
+  color: #fff;
+}
+
+.button.primary:hover:enabled {
+  background: #5074dc;
+}
+
+.button.primary:disabled {
+  --edge-color: #15171c;
+
+  background: var(--surface-high);
+  color: #6d7280;
+}
+
+/* For small actions that shouldn't stand out. */
+.quiet-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--text-dim);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.quiet-button:hover:enabled,
+.quiet-button[aria-expanded='true'] {
+  background: var(--surface-high);
+  color: var(--text);
+}
+
+.quiet-button:disabled {
+  opacity: 0.45;
+}
+
+.text-field {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 38px;
+  padding: 8px 11px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface-low);
+  color: inherit;
+  font-family: inherit;
+  /* Under 16px, iPhones zoom in when you tap the box. */
+  font-size: 16px;
+}
+
+.text-field::placeholder {
+  color: #7f8593;
+}
+
+.text-field:focus-visible {
+  border-color: var(--accent);
+  outline-width: 1px;
+  outline-offset: 0;
+}
+
+/* Only screen readers get this. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+* {
+  scrollbar-color: #424856 transparent;
+  scrollbar-width: thin;
 }

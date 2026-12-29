@@ -8,10 +8,12 @@ import { Chessboard } from './components/Chessboard.tsx'
 import { EnginePanel } from './components/EnginePanel.tsx'
 import { EvaluationBar } from './components/EvaluationBar.tsx'
 import { GamesPanel } from './components/GamesPanel.tsx'
-import { GameTitle } from './components/GameTitle.tsx'
+import { GameControls } from './components/GameControls.tsx'
+import { Icon } from './components/Icon.tsx'
 import { ImportExport } from './components/ImportExport.tsx'
 import { MoveList } from './components/MoveList.tsx'
 import { OpeningsPanel } from './components/OpeningsPanel.tsx'
+import { PlayerStrip } from './components/PlayerStrip.tsx'
 import { ReviewPanel, type Retry } from './components/ReviewPanel.tsx'
 import { useEngineAnalysis, type EngineSettings } from './engine/useEngineAnalysis.ts'
 import { isBadGrade } from './review/grades.ts'
@@ -21,6 +23,13 @@ import { useKeyboardShortcuts } from './useKeyboardShortcuts.ts'
 import './App.css'
 
 type Tab = 'moves' | 'openings' | 'games' | 'review'
+
+const TABS: { tab: Tab; label: string }[] = [
+  { tab: 'moves', label: 'Moves' },
+  { tab: 'openings', label: 'Openings' },
+  { tab: 'games', label: 'Games' },
+  { tab: 'review', label: 'Review' },
+]
 
 const DEFAULT_ENGINE_SETTINGS: EngineSettings = { depth: 18, lineCount: 3 }
 
@@ -122,10 +131,13 @@ export default function App() {
     game.deleteCurrentMove()
   })
 
-  function openGamesTab() {
-    setOpenTab('games')
+  function showTab(tab: Tab) {
+    setOpenTab(tab)
+    // Looks up the last username by itself the first time the games get opened.
     const isFirstTime = !chesscom.loadedUsername && !chesscom.isLoading
-    if (isFirstTime && chesscom.savedUsername) chesscom.searchPlayer(chesscom.savedUsername)
+    if (tab === 'games' && isFirstTime && chesscom.savedUsername) {
+      chesscom.searchPlayer(chesscom.savedUsername)
+    }
   }
 
   useKeyboardShortcuts({
@@ -136,8 +148,23 @@ export default function App() {
     f: flipBoard,
   })
 
+  const topColor = isFlipped ? 'w' : 'b'
+  const bottomColor = isFlipped ? 'b' : 'w'
+
   return (
     <main>
+      {/* aria-live makes screen readers say it when it changes. */}
+      <p className="visually-hidden" aria-live="polite">
+        {game.statusText}
+      </p>
+
+      <PlayerStrip
+        className="top-player"
+        color={topColor}
+        headers={game.tree.headers}
+        status={game.sideToMove === topColor ? game.statusText : undefined}
+      />
+
       <EvaluationBar
         score={reviewedMove?.scoreAfter ?? analysis.latestScore}
         result={game.result}
@@ -160,43 +187,21 @@ export default function App() {
         onMove={handleBoardMove}
       />
 
-      <div className="game-bar">
-        {/* aria-live makes screen readers say it when it changes. */}
-        <p aria-live="polite">{game.statusText}</p>
-        <button type="button" aria-label="First move" title="First move (↑)" onClick={goToStart} disabled={game.isAtStart}>
-          «
-        </button>
-        <button type="button" aria-label="Previous move" title="Previous move (←)" onClick={goBack} disabled={game.isAtStart}>
-          ‹
-        </button>
-        <button type="button" aria-label="Next move" title="Next move (→)" onClick={goForward} disabled={game.isAtEnd}>
-          ›
-        </button>
-        <button type="button" aria-label="Last move" title="Last move (↓)" onClick={goToEnd} disabled={game.isAtEnd}>
-          »
-        </button>
-        <button type="button" title="Flip the board (F)" onClick={flipBoard}>
-          Flip
-        </button>
-        <button type="button" onClick={withBoardReset(game.startNewGame)}>
-          New game
-        </button>
-      </div>
+      <PlayerStrip
+        className="bottom-player"
+        color={bottomColor}
+        headers={game.tree.headers}
+        status={game.sideToMove === bottomColor ? game.statusText : undefined}
+      />
 
       <div className="side-panel">
         <div className="tabs">
-          <button type="button" aria-pressed={openTab === 'moves'} onClick={() => setOpenTab('moves')}>
-            Moves
-          </button>
-          <button type="button" aria-pressed={openTab === 'openings'} onClick={() => setOpenTab('openings')}>
-            Openings
-          </button>
-          <button type="button" aria-pressed={openTab === 'games'} onClick={openGamesTab}>
-            Games
-          </button>
-          <button type="button" aria-pressed={isReviewOpen} onClick={() => setOpenTab('review')}>
-            Review
-          </button>
+          {TABS.map(({ tab, label }) => (
+            <button key={tab} type="button" aria-pressed={openTab === tab} onClick={() => showTab(tab)}>
+              <Icon name={tab} />
+              {label}
+            </button>
+          ))}
         </div>
 
         {/* The review explains the moves itself, so it only needs the engine in a
@@ -212,53 +217,9 @@ export default function App() {
           />
         )}
 
-        {openTab === 'moves' && (
-          <>
-            <GameTitle headers={game.tree.headers} />
-            <MoveList
-              tree={game.tree}
-              currentId={game.currentId}
-              isInSideVariation={game.isInSideVariation}
-              grades={grades}
-              onSelect={goToMove}
-              onPromote={game.promoteCurrentVariation}
-              onDelete={deleteCurrentMove}
-            />
-            <ImportExport fen={game.fen} getPgn={game.getPgn} onLoad={withBoardReset(game.loadText)} />
-          </>
-        )}
-
-        {openTab === 'openings' && (
-          <OpeningsPanel
-            fensSoFar={game.fensSoFar}
-            onPlayMove={withBoardReset(game.playMove)}
-            onOpenLine={withBoardReset(game.openLine)}
-          />
-        )}
-
-        {openTab === 'games' && (
-          <GamesPanel
-            chesscom={chesscom}
-            openGameLink={game.tree.headers.Link}
-            onOpenGame={openChesscomGame}
-          />
-        )}
-
-        {isReviewOpen && (
-          <>
-            <GameTitle headers={game.tree.headers} />
-            <ReviewPanel
-              state={review.state}
-              tree={game.tree}
-              currentId={game.currentId}
-              retry={retry}
-              onStart={startReview}
-              onCancel={review.clearReview}
-              onSelect={goToMove}
-              onShowBest={showBestMove}
-              onRetry={startRetry}
-            />
-            {reviewedMove && !retry && (
+        <div className="tab-content">
+          {openTab === 'moves' && (
+            <>
               <MoveList
                 tree={game.tree}
                 currentId={game.currentId}
@@ -268,9 +229,64 @@ export default function App() {
                 onPromote={game.promoteCurrentVariation}
                 onDelete={deleteCurrentMove}
               />
-            )}
-          </>
-        )}
+              <ImportExport fen={game.fen} getPgn={game.getPgn} onLoad={withBoardReset(game.loadText)} />
+            </>
+          )}
+
+          {openTab === 'openings' && (
+            <OpeningsPanel
+              fensSoFar={game.fensSoFar}
+              onPlayMove={withBoardReset(game.playMove)}
+              onOpenLine={withBoardReset(game.openLine)}
+            />
+          )}
+
+          {openTab === 'games' && (
+            <GamesPanel
+              chesscom={chesscom}
+              openGameLink={game.tree.headers.Link}
+              onOpenGame={openChesscomGame}
+            />
+          )}
+
+          {isReviewOpen && (
+            <>
+              <ReviewPanel
+                state={review.state}
+                tree={game.tree}
+                currentId={game.currentId}
+                retry={retry}
+                onStart={startReview}
+                onCancel={review.clearReview}
+                onSelect={goToMove}
+                onShowBest={showBestMove}
+                onRetry={startRetry}
+              />
+              {reviewedMoves.length > 0 && !retry && !game.isAtStart && (
+                <MoveList
+                  tree={game.tree}
+                  currentId={game.currentId}
+                  isInSideVariation={game.isInSideVariation}
+                  grades={grades}
+                  onSelect={goToMove}
+                  onPromote={game.promoteCurrentVariation}
+                  onDelete={deleteCurrentMove}
+                />
+              )}
+            </>
+          )}
+        </div>
+
+        <GameControls
+          isAtStart={game.isAtStart}
+          isAtEnd={game.isAtEnd}
+          onStart={goToStart}
+          onBack={goBack}
+          onForward={goForward}
+          onEnd={goToEnd}
+          onFlip={flipBoard}
+          onNewGame={withBoardReset(game.startNewGame)}
+        />
       </div>
     </main>
   )

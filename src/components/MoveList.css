@@ -2,9 +2,12 @@
   display: flex;
   flex: 1 1 0;
   flex-direction: column;
-  min-height: 150px;
-  border-radius: 8px;
-  background: #1f2229;
+  min-height: 110px;
+}
+
+/* In the review it comes after the comment. */
+.review-panel + .move-panel {
+  border-top: 1px solid var(--line);
 }
 
 .move-list {
@@ -13,57 +16,88 @@
   box-sizing: border-box;
   flex: 1 1 0;
   min-height: 0;
-  padding: 12px 16px;
+  padding: 6px 0;
   overflow-y: auto;
-  font-size: 14px;
-  line-height: 26px;
+  font-size: 15px;
 }
 
 .move-list p {
   margin: 0;
-  color: #a9adb7;
+  padding: 14px 24px;
+  color: var(--text-dim);
+  font-size: 14px;
+  line-height: 21px;
 }
 
-.move-list span {
-  color: #a9adb7;
+.move-row {
+  display: grid;
+  grid-template-columns: 40px 1fr 1fr;
+  align-items: center;
+  padding: 1px 16px;
 }
 
-.move-list .variation {
+.move-row:nth-child(even) {
+  background: #22252e;
+}
+
+.move-row > span:first-child,
+.variation-row {
+  color: #8f95a3;
   font-size: 13px;
+  font-variant-numeric: tabular-nums;
 }
 
-.move-list .variation button {
-  color: #c3c7d0;
+.variation-row {
+  padding: 5px 16px 5px 24px;
+  border-left: 3px solid var(--line);
+  background: var(--surface-low);
+  line-height: 24px;
 }
 
 .move-list button {
-  padding: 0 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
   border: 0;
-  border-radius: 3px;
+  border-radius: 5px;
   background: none;
   color: var(--text);
   font: inherit;
-  cursor: pointer;
+  font-weight: 600;
+}
+
+.move-list .variation-row button {
+  padding: 0 4px;
+  color: #c9cdd6;
+  font-weight: 500;
 }
 
 .move-list .grade-icon {
-  width: 14px;
-  height: 14px;
-  margin-left: 3px;
-  vertical-align: -2px;
+  width: 16px;
+  height: 16px;
 }
 
 .move-list button:hover {
-  background: var(--board-frame);
+  background: var(--surface-hover);
 }
 
-.move-list span button[aria-current] {
-  background: #efd083;
+.move-row button[aria-current],
+.move-list .variation-row button[aria-current] {
+  background: var(--lamp);
   color: var(--ink);
 }
 
 .move-actions {
   display: flex;
-  gap: 8px;
-  padding: 8px 16px 10px;
+  flex: none;
+  gap: 4px;
+  padding: 4px 10px;
+}
+
+@media (max-width: 900px) {
+  .move-list {
+    flex: none;
+    max-height: 260px;
+  }
 }

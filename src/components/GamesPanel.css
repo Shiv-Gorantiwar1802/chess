@@ -1,88 +1,57 @@
 .games-panel {
-  box-sizing: border-box;
   display: flex;
   flex: 1 1 0;
   flex-direction: column;
-  min-height: 300px;
-  padding: 12px 16px;
-  border-radius: 8px;
-  background: #1f2229;
-  font-size: 14px;
+  min-height: 0;
+  padding: 14px 0 0;
+  font-size: 15px;
 }
 
 .games-panel form {
   display: flex;
   gap: 8px;
-}
-
-.games-panel input {
-  box-sizing: border-box;
-  flex: 1;
-  min-width: 0;
-  padding: 7px 8px;
-  border: 1px solid #4a4e57;
-  border-radius: 6px;
-  background: var(--page-background);
-  color: inherit;
-  font-family: inherit;
-  /* Under 16px, iPhones zoom in when you tap the box. */
-  font-size: 16px;
+  padding: 0 14px;
 }
 
 .games-panel p {
   margin: 0;
-  padding: 8px 0 6px;
-  color: #a9adb7;
+  padding: 10px 16px 8px;
+  color: var(--text-dim);
   font-size: 13px;
 }
 
 .games-panel ul {
   flex: 1 1 0;
   min-height: 0;
-  margin: 0 -8px;
+  margin: 0;
   padding: 0;
   overflow-y: auto;
   list-style: none;
 }
 
-.games-panel li button {
+.games-panel li button:not(.older-games) {
   display: grid;
-  grid-template-columns: 44px 1fr;
+  grid-template-columns: 14px 1fr auto;
   align-items: center;
-  gap: 2px 8px;
+  gap: 3px 11px;
   width: 100%;
-  padding: 7px 8px;
+  padding: 9px 16px;
   border: 0;
-  border-radius: 4px;
+  border-top: 1px solid var(--line);
   background: none;
   text-align: left;
 }
 
-.games-panel li button:hover:enabled,
+.games-panel li button:not(.older-games):hover {
+  background: #262a34;
+}
+
+.games-panel li button:focus-visible {
+  outline-offset: -2px;
+}
+
 .games-panel li button[aria-current='true'] {
-  background: var(--board-frame);
-}
-
-.games-panel .outcome {
-  grid-row: span 2;
-  border-radius: 4px;
-  color: var(--ink);
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 24px;
-  text-align: center;
-}
-
-.games-panel .outcome.won {
-  background: #8fbf8a;
-}
-
-.games-panel .outcome.lost {
-  background: #d98c84;
-}
-
-.games-panel .outcome.drew {
-  background: #a9adb7;
+  background: var(--surface-high);
 }
 
 .games-panel .opponent,
@@ -92,31 +61,53 @@
   white-space: nowrap;
 }
 
+.games-panel .opponent {
+  color: var(--text-dim);
+  font-size: 14px;
+}
+
+.games-panel .opponent strong {
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.games-panel .details,
+.games-panel .date {
+  color: var(--text-dim);
+  font-size: 13px;
+}
+
 .games-panel .details {
-  color: #a9adb7;
-  font-size: 12px;
+  grid-column: 2;
 }
 
-/* Which pieces the player had. */
-.color-dot {
-  display: inline-block;
-  width: 9px;
-  height: 9px;
-  margin-right: 6px;
-  border: 1px solid #a9adb7;
-  border-radius: 50%;
+.games-panel .outcome {
+  font-size: 14px;
+  font-weight: 700;
+  text-align: right;
 }
 
-.color-dot.white {
-  background: #f4f1e9;
+.games-panel .outcome.won {
+  color: #93cf8c;
 }
 
-.color-dot.black {
-  background: var(--ink);
+.games-panel .outcome.lost {
+  color: #ee9a91;
 }
 
-.games-panel li .older-games {
-  display: block;
-  color: #a9adb7;
-  text-align: center;
+.games-panel .outcome.drew {
+  color: #b9bdc8;
+}
+
+.games-panel .older-games {
+  display: flex;
+  margin: 12px auto 16px;
+}
+
+@media (max-width: 900px) {
+  .games-panel ul {
+    flex: none;
+    max-height: 70vh;
+  }
 }

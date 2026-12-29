@@ -1,7 +1,8 @@
-import type { PointerEvent } from 'react'
+import { useState, type CSSProperties, type PointerEvent } from 'react'
 import { ENGINE_NAME } from '../engine/StockfishEngine.ts'
 import type { EngineSettings, EngineStatus } from '../engine/useEngineAnalysis.ts'
 import { formatMoves, formatScore, type EngineLine } from '../engine/uci.ts'
+import { Icon } from './Icon.tsx'
 import './EnginePanel.css'
 
 const MIN_DEPTH = 8
@@ -34,6 +35,7 @@ export function EnginePanel({
   settings,
   onSettingsChange,
 }: EnginePanelProps) {
+  const [areSettingsOpen, setAreSettingsOpen] = useState(false)
   const reachedDepth = lines[0]?.depth ?? 0
 
   function getStatusText() {
@@ -48,63 +50,89 @@ export function EnginePanel({
       <header>
         <h2>{ENGINE_NAME}</h2>
         <p>{getStatusText()}</p>
+        <button
+          type="button"
+          className="quiet-button"
+          aria-label="Engine settings"
+          title="Engine settings"
+          aria-expanded={areSettingsOpen}
+          onClick={() => setAreSettingsOpen(!areSettingsOpen)}
+        >
+          <Icon name="settings" size={18} />
+        </button>
       </header>
 
-      {/* The height is set from the line count, so the settings under the list
-          don't jump around while the lines come in. */}
-      <ol style={{ height: `calc(${settings.lineCount} * var(--line-height))` }}>
-        {!isGameOver &&
-          lines.map((line) => (
-            <li key={line.rank}>
-              <span className={`score ${line.score.value < 0 ? 'black' : 'white'}`}>
-                {formatScore(line.score)}
-              </span>
-              <span className="moves">
-                {formatMoves(fen, line.uciMoves.slice(0, MAX_MOVES_SHOWN))}
-              </span>
-            </li>
-          ))}
-      </ol>
-
-      <div className="engine-settings">
-        <label>
-          <span>Depth</span>
-          <input
-            type="range"
+      {areSettingsOpen && (
+        <div className="engine-settings">
+          <SettingSlider
+            label="Depth"
             min={MIN_DEPTH}
             max={MAX_DEPTH}
             value={settings.depth}
-            onPointerUp={releaseFocus}
-            onChange={(event) =>
-              onSettingsChange({ ...settings, depth: Number(event.target.value) })
-            }
+            onChange={(depth) => onSettingsChange({ ...settings, depth })}
           />
-          <output>{settings.depth}</output>
-        </label>
-        <label>
-          <span>Lines</span>
-          <input
-            type="range"
+          <SettingSlider
+            label="Lines"
             min={1}
             max={MAX_LINE_COUNT}
             value={settings.lineCount}
-            onPointerUp={releaseFocus}
-            onChange={(event) =>
-              onSettingsChange({ ...settings, lineCount: Number(event.target.value) })
-            }
+            onChange={(lineCount) => onSettingsChange({ ...settings, lineCount })}
           />
-          <output>{settings.lineCount}</output>
-        </label>
-      </div>
+          {/* The GPL needs the engine's license and source to be easy to find. */}
+          <p>
+            <a href="https://github.com/nmrugg/stockfish.js/tree/v19.0.2">
+              Stockfish.js source
+            </a>
+            {' · '}
+            <a href={`${import.meta.env.BASE_URL}stockfish/LICENSE.txt`}>GPL license</a>
+          </p>
+        </div>
+      )}
 
-      {/* The GPL needs the engine's license and source to be easy to find. */}
-      <footer>
-        <a href="https://github.com/nmrugg/stockfish.js/tree/v19.0.2">
-          Stockfish.js source
-        </a>
-        {' · '}
-        <a href={`${import.meta.env.BASE_URL}stockfish/LICENSE.txt`}>GPL license</a>
-      </footer>
+      {/* The height is set from the line count, so the things under the list
+          don't jump around while the lines come in. */}
+      <ol style={{ height: `calc(${settings.lineCount} * var(--line-height))` }}>
+        {!isGameOver &&
+          lines.map((line) => {
+            const moves = formatMoves(fen, line.uciMoves.slice(0, MAX_MOVES_SHOWN))
+            return (
+              <li key={line.rank} title={moves}>
+                <span className={`score ${line.score.value < 0 ? 'black' : 'white'}`}>
+                  {formatScore(line.score)}
+                </span>
+                <span className="moves">{moves}</span>
+              </li>
+            )
+          })}
+      </ol>
     </section>
+  )
+}
+
+type SettingSliderProps = {
+  label: string
+  min: number
+  max: number
+  value: number
+  onChange: (value: number) => void
+}
+
+function SettingSlider({ label, min, max, value, onChange }: SettingSliderProps) {
+  // The CSS colors the track up to here.
+  const filledShare = ((value - min) / (max - min)) * 100
+  return (
+    <label>
+      <span>{label}</span>
+      <input
+        type="range"
+        min={min}
+        max={max}
+        value={value}
+        style={{ '--filled-share': `${filledShare}%` } as CSSProperties}
+        onPointerUp={releaseFocus}
+        onChange={(event) => onChange(Number(event.target.value))}
+      />
+      <output>{value}</output>
+    </label>
   )
 }

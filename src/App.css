@@ -1,16 +1,17 @@
 main {
   display: grid;
   grid-template-areas:
+    '. top-player panel'
     'evaluation board panel'
-    '. game-bar panel';
+    '. bottom-player panel';
   grid-template-columns: auto auto auto;
   align-content: center;
   justify-content: center;
-  gap: calc(var(--board-size) * 0.05) 12px;
+  column-gap: 8px;
   box-sizing: border-box;
   min-height: 100vh;
   min-height: 100dvh;
-  padding: 12px 0;
+  padding: 10px 0;
 }
 
 .evaluation-bar {
@@ -21,110 +22,125 @@ main {
   grid-area: board;
 }
 
-.game-bar {
-  grid-area: game-bar;
+.top-player {
+  grid-area: top-player;
+}
+
+/* The board's front edge sticks out a bit at the bottom. */
+.bottom-player {
+  grid-area: bottom-player;
+  margin-top: calc(var(--board-size) * 0.02);
 }
 
 .side-panel {
   grid-area: panel;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  box-sizing: border-box;
+  /* Stays as tall as the board side, and the lists inside scroll. */
+  height: calc(var(--board-size) * 1.02 + var(--player-height) * 2);
   width: var(--panel-width);
+  margin-left: 12px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--surface);
 }
 
-/* On small screens the panel goes under the board. */
-@media (max-width: 900px) {
-  main {
-    grid-template-areas:
-      'evaluation board'
-      'game-bar game-bar'
-      'panel panel';
-    grid-template-columns: auto auto;
-    column-gap: 6px;
-  }
-
-  /* Puts the text on its own row, so the buttons fit in one row below it. */
-  main .game-bar p {
-    flex-basis: 100%;
-  }
+.tab-content {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
 }
 
 .tabs {
   display: flex;
-  gap: 6px;
+  flex: none;
+  background: var(--surface-low);
 }
 
 .tabs button {
+  display: grid;
   flex: 1;
-  padding: 7px;
+  justify-items: center;
+  gap: 4px;
+  padding: 10px 4px 8px;
   border: 0;
-  border-radius: 6px;
-  background: #1f2229;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--text-dim);
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .tabs button:hover {
-  background: var(--board-frame);
+  color: var(--text);
+}
+
+.tabs button:focus-visible {
+  outline-offset: -3px;
 }
 
 .tabs button[aria-pressed='true'] {
-  background: var(--board-frame);
-  font-weight: 600;
+  border-bottom-color: var(--accent);
+  background: var(--surface);
+  color: var(--text);
 }
 
-.game-title {
-  margin: 0 4px;
-  font-size: 14px;
-  overflow-wrap: anywhere;
-}
-
-.game-bar {
+.game-controls {
   display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
+  flex: none;
+  gap: 6px;
+  padding: 12px 12px 15px;
+  border-top: 1px solid var(--line);
+  background: var(--surface-low);
 }
 
-.game-bar p {
-  flex: 1 1 130px;
-  margin: 0;
-  font-weight: 600;
+.game-controls .button {
+  flex: 1;
+  min-height: 42px;
+  padding: 0;
 }
 
-button {
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
+.game-controls .flip-button {
+  margin-left: 8px;
 }
 
-.game-bar button,
-.move-actions button,
-.review-actions button,
-.games-panel form button,
-.import-export button {
-  padding: 7px 12px;
-  border: 1px solid #4a4e57;
-  border-radius: 6px;
-  background: var(--board-frame-side);
-}
+/* On small screens the panel goes under the board, and the page scrolls instead
+   of the panel. The controls stay at the bottom of the screen. */
+@media (max-width: 900px) {
+  main {
+    grid-template-areas:
+      'top-player top-player'
+      'evaluation board'
+      'bottom-player bottom-player'
+      'panel panel';
+    grid-template-columns: var(--evaluation-bar-width) var(--board-size);
+    align-content: start;
+    column-gap: 4px;
+    padding: 4px 0 0;
+  }
 
-.game-bar button:hover:enabled,
-.move-actions button:hover:enabled,
-.review-actions button:hover:enabled,
-.games-panel form button:hover:enabled,
-.import-export button:hover {
-  background: var(--board-frame);
-}
+  .side-panel {
+    height: auto;
+    min-width: 0;
+    margin: 6px 0 0;
+    border-radius: 0;
+    overflow: visible;
+  }
 
-.game-bar button:disabled,
-.move-actions button:disabled,
-.review-actions button:disabled,
-.games-panel button:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
+  .tab-content {
+    flex: 1 0 auto;
+    min-height: 300px;
+  }
 
-.move-actions button {
-  padding: 4px 10px;
-  font-size: 13px;
+  .tab-content > * {
+    flex: none;
+  }
+
+  .game-controls {
+    position: sticky;
+    bottom: 0;
+    z-index: 4;
+  }
 }

@@ -5,6 +5,7 @@ import { isKeyGrade } from '../review/grades.ts'
 import type { GameReview, ReviewedMove } from '../review/reviewGame.ts'
 import type { ReviewState } from '../review/useGameReview.ts'
 import { EvaluationGraph } from './EvaluationGraph.tsx'
+import { Icon } from './Icon.tsx'
 import { MoveComment } from './MoveComment.tsx'
 import { ReviewReport } from './ReviewReport.tsx'
 import './ReviewPanel.css'
@@ -37,7 +38,7 @@ export function ReviewPanel(props: ReviewPanelProps) {
   if (state.status === 'running') {
     const { checkedCount, totalCount } = state
     return (
-      <section className="review-panel" aria-label="Game review">
+      <section className="review-panel review-intro" aria-label="Game review">
         <p>
           {checkedCount === 0
             ? 'Starting the engine...'
@@ -45,7 +46,7 @@ export function ReviewPanel(props: ReviewPanelProps) {
         </p>
         <progress value={checkedCount} max={totalCount} aria-label="Review progress" />
         <div className="review-actions">
-          <button type="button" onClick={onCancel}>
+          <button type="button" className="button" onClick={onCancel}>
             Cancel
           </button>
         </div>
@@ -54,7 +55,8 @@ export function ReviewPanel(props: ReviewPanelProps) {
   }
 
   return (
-    <section className="review-panel" aria-label="Game review">
+    <section className="review-panel review-intro" aria-label="Game review">
+      <Icon name="review" size={44} />
       <p>
         {hasMoves
           ? 'Grades every move, scores both players, and shows where the game was decided.'
@@ -62,7 +64,7 @@ export function ReviewPanel(props: ReviewPanelProps) {
       </p>
       {state.status === 'failed' && <p>Something went wrong. Try it again.</p>}
       <div className="review-actions">
-        <button type="button" className="main-action" disabled={!hasMoves} onClick={onStart}>
+        <button type="button" className="button primary" disabled={!hasMoves} onClick={onStart}>
           Review this game
         </button>
       </div>
@@ -108,10 +110,10 @@ function FinishedReview({
               : `The game went ${retry.move.move.san}. Play your move on the board.`}
           </p>
           <div className="review-actions">
-            <button type="button" onClick={() => onShowBest(retry.move)}>
+            <button type="button" className="button" onClick={() => onShowBest(retry.move)}>
               Show the answer
             </button>
-            <button type="button" onClick={() => onSelect(retry.move.nodeId)}>
+            <button type="button" className="button" onClick={() => onSelect(retry.move.nodeId)}>
               Back to the game
             </button>
           </div>
@@ -135,7 +137,7 @@ function FinishedReview({
         <h3>{getSideLineTitle(tree, currentId, review)}</h3>
         <p>{getSideLineText(tree, currentId, review)}</p>
         <div className="review-actions">
-          <button type="button" onClick={() => onSelect(currentMove?.nodeId ?? START_ID)}>
+          <button type="button" className="button" onClick={() => onSelect(currentMove?.nodeId ?? START_ID)}>
             Back to the game
           </button>
         </div>
@@ -151,12 +153,13 @@ function FinishedReview({
 
       <div className="review-actions">
         {currentId !== START_ID && (
-          <button type="button" onClick={() => onSelect(START_ID)}>
+          <button type="button" className="button" onClick={() => onSelect(START_ID)}>
             Report
           </button>
         )}
         <button
           type="button"
+          className="button"
           disabled={!previousKeyMove}
           onClick={() => onSelect(previousKeyMove!.nodeId)}
         >
@@ -164,15 +167,15 @@ function FinishedReview({
         </button>
         <button
           type="button"
-          className="main-action"
+          className="button primary"
           disabled={!nextKeyMove}
           onClick={() => onSelect(nextKeyMove!.nodeId)}
         >
           {currentId === START_ID ? 'Go through key moves' : 'Next key move'}
         </button>
       </div>
-      <label>
-        Key moves for{' '}
+      <label className="key-moves-for">
+        Key moves for
         <select
           value={keyMovesFor}
           onChange={(event) => setKeyMovesFor(event.target.value as Color | 'both')}

@@ -86,6 +86,7 @@ export function useChessGame() {
       ? game.findPiece({ type: 'k', color: game.turn() })[0]
       : undefined,
     result,
+    sideToMove: game.turn(),
     statusText: getStatusText(game),
     playMove: (move: PlayedMove | string) => playMoveFrom(currentId, move),
     playMoveFrom,

@@ -44,6 +44,7 @@ The install takes a bit longer than usual because the full Stockfish engine is a
 - `src/components/useBoardMarks.ts` and `src/components/BoardArrows.tsx` handle the right-click highlights and arrows.
 - `src/components/PromotionPicker.tsx` is the menu for picking a piece when a pawn promotes.
 - `src/components/EvaluationBar.tsx` and `src/components/EnginePanel.tsx` show the results.
+- `src/index.css` has the colors and the button styles that everything shares.
 - `src/components/PieceIcon.tsx` has the SVG drawing for each piece.
 
 ## How close the review is to chess.com
@@ -58,4 +59,4 @@ The estimated rating is a rough guess. One game says very little about a rating,
 
 ## License
 
-GPL v3, see [LICENSE](LICENSE). The engine is [Stockfish.js 19.0.2](https://github.com/nmrugg/stockfish.js/tree/v19.0.2), which is also GPL v3 and is used unmodified. The openings data has its own license, see [public/openings](public/openings/README.md).
+GPL v3, see [LICENSE](LICENSE). The engine is [Stockfish.js 19.0.2](https://github.com/nmrugg/stockfish.js/tree/v19.0.2), which is also GPL v3 and is used unmodified. The font is [Archivo](https://github.com/Omnibus-Type/Archivo), under the [Open Font License](src/fonts/OFL.txt). The openings data has its own license, see [public/openings](public/openings/README.md).

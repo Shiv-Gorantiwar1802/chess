@@ -26,10 +26,10 @@ export function MoveComment({ move, onShowBest, onRetry }: MoveCommentProps) {
       <p>{move.explanation}</p>
       {isBad && (
         <div className="review-actions">
-          <button type="button" onClick={onShowBest}>
+          <button type="button" className="button" onClick={onShowBest}>
             Show {move.bestMove.san}
           </button>
-          <button type="button" onClick={onRetry}>
+          <button type="button" className="button" onClick={onRetry}>
             Try it yourself
           </button>
         </div>

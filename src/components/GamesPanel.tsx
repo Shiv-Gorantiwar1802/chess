@@ -33,6 +33,7 @@ export function GamesPanel({ chesscom, openGameLink, onOpenGame }: GamesPanelPro
     <section className="games-panel" aria-label="Chess.com games">
       <form onSubmit={handleSubmit}>
         <input
+          className="text-field"
           value={username}
           placeholder="Chess.com username"
           aria-label="Chess.com username"
@@ -41,7 +42,7 @@ export function GamesPanel({ chesscom, openGameLink, onOpenGame }: GamesPanelPro
           spellCheck={false}
           onChange={(event) => setUsername(event.target.value)}
         />
-        <button type="submit" disabled={isLoading}>
+        <button type="submit" className="button" disabled={isLoading}>
           Find
         </button>
       </form>
@@ -55,12 +56,16 @@ export function GamesPanel({ chesscom, openGameLink, onOpenGame }: GamesPanelPro
               aria-current={isOpenGame(game, openGameLink)}
               onClick={() => onOpenGame(game)}
             >
-              <span className={`outcome ${game.outcome}`}>{OUTCOME_LABELS[game.outcome]}</span>
+              <span className={`player-color ${game.playerColor}`} title={`Played ${game.playerColor}`} />
               <span className="opponent">
-                <span className={`color-dot ${game.playerColor}`} title={`Played ${game.playerColor}`} />
-                vs <strong>{game.opponent.username}</strong> ({game.opponent.rating})
+                <strong>{game.opponent.username}</strong> {game.opponent.rating}
               </span>
-              <span className="details">{getDetails(game)}</span>
+              <span className={`outcome ${game.outcome}`}>{OUTCOME_LABELS[game.outcome]}</span>
+              <span className="details">
+                {game.timeClass} {game.timeControl}
+                {game.ending && `, ${game.ending}`}
+              </span>
+              <span className="date">{formatDate(game.endDate)}</span>
             </button>
           </li>
         ))}
@@ -68,7 +73,7 @@ export function GamesPanel({ chesscom, openGameLink, onOpenGame }: GamesPanelPro
           <li>
             <button
               type="button"
-              className="older-games"
+              className="button older-games"
               disabled={isLoading}
               onClick={chesscom.loadOlderGames}
             >
@@ -86,11 +91,6 @@ function isOpenGame(game: ChesscomGame, openGameLink?: string): boolean {
   return openGameLink !== undefined && game.pgn.includes(`[Link "${openGameLink}"]`)
 }
 
-function getDetails(game: ChesscomGame): string {
-  const date = game.endDate.toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  })
-  return [game.ending, `${game.timeClass} ${game.timeControl}`, date].filter(Boolean).join(' · ')
+function formatDate(date: Date): string {
+  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
 }

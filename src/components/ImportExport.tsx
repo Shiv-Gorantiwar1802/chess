@@ -1,4 +1,5 @@
 import { useState, type SubmitEvent } from 'react'
+import { Icon } from './Icon.tsx'
 import './ImportExport.css'
 
 type ImportExportProps = {
@@ -37,27 +38,34 @@ export function ImportExport({ fen, getPgn, onLoad }: ImportExportProps) {
 
   return (
     <form className="import-export" onSubmit={handleSubmit}>
-      <textarea
-        value={text}
-        rows={2}
-        placeholder="Paste a PGN or FEN"
-        aria-label="PGN or FEN"
-        spellCheck={false}
-        onChange={(event) => {
-          setText(event.target.value)
-          setMessage('')
-        }}
-      />
       <div>
-        <button type="submit">Load</button>
-        <button type="button" onClick={() => copy('PGN', getPgn())}>
-          Copy PGN
-        </button>
-        <button type="button" onClick={() => copy('FEN', fen)}>
-          Copy FEN
+        <textarea
+          className="text-field"
+          value={text}
+          rows={1}
+          placeholder="Paste a PGN or FEN"
+          aria-label="PGN or FEN"
+          spellCheck={false}
+          onChange={(event) => {
+            setText(event.target.value)
+            setMessage('')
+          }}
+        />
+        <button type="submit" className="button">
+          Load
         </button>
       </div>
-      <p aria-live="polite">{message}</p>
+      <div>
+        <button type="button" className="quiet-button" onClick={() => copy('PGN', getPgn())}>
+          <Icon name="copy" size={16} />
+          Copy PGN
+        </button>
+        <button type="button" className="quiet-button" onClick={() => copy('FEN', fen)}>
+          <Icon name="copy" size={16} />
+          Copy FEN
+        </button>
+        <p aria-live="polite">{message}</p>
+      </div>
     </form>
   )
 }
