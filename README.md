@@ -9,6 +9,7 @@ A chess website built with React and TypeScript. Right now you can play both sid
 - **Side variations:** playing a different move keeps the old line and adds a variation. They're also in the copied PGN.
 - **Games:** type a chess.com username to list that player's finished games, and click one to go through it.
 - **Review:** goes through a whole game with the engine, grades every move, says why it was good or bad, and gives both players an accuracy and an estimated rating. You can step through the key moves and try to find the better one yourself.
+- **Puzzles:** goes through a player's newest chess.com games and turns their mistakes into puzzles. The ones you miss come back the next day, and the ones you solve come back after a longer and longer time. They're saved in your browser.
 - **PGN and FEN:** paste either one to load it, or copy the current game or position.
 
 The look is based on the 3D room on [my portfolio](https://shivgorantiwar.vercel.app). The pieces are original SVG drawings, not from an existing piece set.
@@ -40,6 +41,10 @@ The install takes a bit longer than usual because the full Stockfish engine is a
   - `gradeMove.ts` picks the grade from how much winning chance the move lost.
   - `explainMove.ts` and `tactics.ts` write the reasons, using the engine's lines and checks on the board. No AI service is involved.
   - `accuracy.ts` has the accuracy and rating formulas.
+- `src/puzzles` has the puzzles:
+  - `puzzles.ts` picks the mistakes that make a good puzzle and checks your answer.
+  - `schedule.ts` decides when a puzzle comes back.
+  - `usePuzzles.ts` searches the games and keeps track of the current puzzle.
 - `src/components/Chessboard.tsx` draws the board and handles clicking and dragging.
 - `src/components/useBoardMarks.ts` and `src/components/BoardArrows.tsx` handle the right-click highlights and arrows.
 - `src/components/PromotionPicker.tsx` is the menu for picking a piece when a pawn promotes.
@@ -53,9 +58,9 @@ chess.com publishes the cutoffs for most of its move grades, and the review uses
 
 The estimated rating is a rough guess. One game says very little about a rating, so it starts from the rating in the PGN and goes up or down with how well the player did.
 
-## Next
+## How puzzles are picked
 
-- Puzzles from the mistakes in your games
+A mistake only becomes a puzzle if the best move was at least 15 percentage points of winning chance better than every other move, so a good answer doesn't get marked as wrong. I checked this on 60 games: all 41 puzzles had the same answer when the engine searched deeper, and no other move came close.
 
 ## License
 

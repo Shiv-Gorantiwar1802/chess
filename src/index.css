@@ -167,6 +167,28 @@ button:disabled {
   outline-offset: 0;
 }
 
+progress {
+  width: 100%;
+  height: 8px;
+  border: 0;
+  border-radius: 4px;
+  overflow: hidden;
+  appearance: none;
+  background: var(--surface-high);
+}
+
+progress::-webkit-progress-bar {
+  background: var(--surface-high);
+}
+
+progress::-webkit-progress-value {
+  background: var(--accent);
+}
+
+progress::-moz-progress-bar {
+  background: var(--accent);
+}
+
 /* Only screen readers get this. */
 .visually-hidden {
   position: absolute;

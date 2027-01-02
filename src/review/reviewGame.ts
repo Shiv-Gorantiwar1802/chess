@@ -29,6 +29,9 @@ export type ReviewedMove = {
   bestMoveText: string
   // The best move, and the second best if it's about as good.
   goodMoves: Move[]
+  // How much more winning chance the best move has than the second best, from 0
+  // to 1. A big lead means it was the only good move.
+  bestMoveLead: number
   accuracy: number
   phase: Phase
 }
@@ -144,6 +147,7 @@ function gradeMoves(
       bestMove: lineMoves[0],
       bestMoveText: describeBestMove(move.before, before.lines[0], previousMove),
       goodMoves: lineMoves.filter((_, line) => lineChances[0] - lineChances[line] <= 0.02),
+      bestMoveLead: lineChances[0] - (lineChances[1] ?? 0),
       accuracy: getMoveAccuracy(loss, facts.isBestMove),
       phase: getPhase(move.before),
     })

@@ -12,6 +12,7 @@ export type IconName =
   | 'openings'
   | 'games'
   | 'review'
+  | 'puzzles'
   | 'copy'
   | 'promote'
   | 'delete'
@@ -38,6 +39,13 @@ const ICON_SHAPES: Record<IconName, ReactNode> = {
   games: <path d="M8 20h8M9 20c0-3 1.5-4 1.5-8h3c0 4 1.5 5 1.5 8M9 12h6M12 12a3.7 3.7 0 1 0 0-7.4 3.7 3.7 0 0 0 0 7.4z" />,
   // A graph
   review: <path d="M4 4v16h16M7.5 15l3.5-4.5 3 2.5 5-7" />,
+  // A target
+  puzzles: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <circle cx="12" cy="12" r="3.5" />
+    </>
+  ),
   copy: <path d="M9 9h11v11H9zM5.5 15H4V4h11v1.5" />,
   promote: <path d="M12 20V5M6 11l6-6 6 6" />,
   delete: <path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13" />,

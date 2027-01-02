@@ -4,7 +4,7 @@ main {
     '. top-player panel'
     'evaluation board panel'
     '. bottom-player panel';
-  grid-template-columns: auto auto auto;
+  grid-template-columns: var(--evaluation-bar-width) auto auto;
   align-content: center;
   justify-content: center;
   column-gap: 8px;

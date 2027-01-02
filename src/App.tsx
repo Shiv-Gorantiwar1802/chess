@@ -14,21 +14,26 @@ import { ImportExport } from './components/ImportExport.tsx'
 import { MoveList } from './components/MoveList.tsx'
 import { OpeningsPanel } from './components/OpeningsPanel.tsx'
 import { PlayerStrip } from './components/PlayerStrip.tsx'
+import { PuzzleBoard } from './components/PuzzleBoard.tsx'
+import { PuzzlePanel } from './components/PuzzlePanel.tsx'
 import { ReviewPanel, type Retry } from './components/ReviewPanel.tsx'
 import { useEngineAnalysis, type EngineSettings } from './engine/useEngineAnalysis.ts'
+import type { Puzzle } from './puzzles/puzzles.ts'
+import { usePuzzles } from './puzzles/usePuzzles.ts'
 import { isBadGrade } from './review/grades.ts'
 import type { ReviewedMove } from './review/reviewGame.ts'
 import { useGameReview } from './review/useGameReview.ts'
 import { useKeyboardShortcuts } from './useKeyboardShortcuts.ts'
 import './App.css'
 
-type Tab = 'moves' | 'openings' | 'games' | 'review'
+type Tab = 'moves' | 'openings' | 'games' | 'review' | 'puzzles'
 
 const TABS: { tab: Tab; label: string }[] = [
   { tab: 'moves', label: 'Moves' },
   { tab: 'openings', label: 'Openings' },
   { tab: 'games', label: 'Games' },
   { tab: 'review', label: 'Review' },
+  { tab: 'puzzles', label: 'Puzzles' },
 ]
 
 const DEFAULT_ENGINE_SETTINGS: EngineSettings = { depth: 18, lineCount: 3 }
@@ -56,10 +61,15 @@ export default function App() {
   const reviewedMove = reviewedMoves.find((move) => move.nodeId === game.currentId)
   const isReviewOpen = openTab === 'review'
 
-  // The live engine takes a break while the review runs, and on moves that the
-  // review has already checked.
+  const puzzles = usePuzzles(chesscom.loadedUsername ?? chesscom.savedUsername, chesscom.games)
+  const isPuzzleTabOpen = openTab === 'puzzles'
+  const isPuzzleOnBoard = isPuzzleTabOpen && puzzles.attempt !== null
+
+  // The live engine takes a break during puzzles, while the review runs, and on
+  // moves that the review has already checked.
   const isLiveEngineOn =
     !isGameOver &&
+    !isPuzzleTabOpen &&
     !retry &&
     review.state.status !== 'running' &&
     !(isReviewOpen && reviewedMove)
@@ -90,6 +100,13 @@ export default function App() {
     game.goToStart()
     setIsFlipped(chesscomGame.playerColor === 'black')
     setOpenTab('review')
+  })
+
+  // Puts the puzzle on the normal board, where the engine is on.
+  const analyzePuzzle = withBoardReset((puzzle: Puzzle) => {
+    game.loadText(puzzle.fen)
+    setIsFlipped(puzzle.playerColor === 'b')
+    setOpenTab('moves')
   })
 
   function handleBoardMove(playedMove: PlayedMove) {
@@ -133,66 +150,79 @@ export default function App() {
 
   function showTab(tab: Tab) {
     setOpenTab(tab)
-    // Looks up the last username by itself the first time the games get opened.
+    if (tab === 'puzzles') puzzles.updateDuePuzzles()
+    // Looks up the last username by itself the first time the games are needed.
     const isFirstTime = !chesscom.loadedUsername && !chesscom.isLoading
-    if (tab === 'games' && isFirstTime && chesscom.savedUsername) {
+    const needsGames = tab === 'games' || tab === 'puzzles'
+    if (needsGames && isFirstTime && chesscom.savedUsername) {
       chesscom.searchPlayer(chesscom.savedUsername)
     }
   }
 
-  useKeyboardShortcuts({
+  const gameShortcuts = {
     ArrowLeft: goBack,
     ArrowRight: goForward,
     ArrowUp: goToStart,
     ArrowDown: goToEnd,
     f: flipBoard,
-  })
+  }
+  useKeyboardShortcuts(isPuzzleOnBoard ? {} : gameShortcuts)
 
   const topColor = isFlipped ? 'w' : 'b'
   const bottomColor = isFlipped ? 'b' : 'w'
 
   return (
     <main>
-      {/* aria-live makes screen readers say it when it changes. */}
-      <p className="visually-hidden" aria-live="polite">
-        {game.statusText}
-      </p>
+      {isPuzzleOnBoard ? (
+        <PuzzleBoard
+          key={puzzles.attempt!.puzzle.id}
+          attempt={puzzles.attempt!}
+          onMove={puzzles.playMove}
+        />
+      ) : (
+        <>
+          {/* aria-live makes screen readers say it when it changes. */}
+          <p className="visually-hidden" aria-live="polite">
+            {game.statusText}
+          </p>
 
-      <PlayerStrip
-        className="top-player"
-        color={topColor}
-        headers={game.tree.headers}
-        status={game.sideToMove === topColor ? game.statusText : undefined}
-      />
+          <PlayerStrip
+            className="top-player"
+            color={topColor}
+            headers={game.tree.headers}
+            status={game.sideToMove === topColor ? game.statusText : undefined}
+          />
 
-      <EvaluationBar
-        score={reviewedMove?.scoreAfter ?? analysis.latestScore}
-        result={game.result}
-        isFlipped={isFlipped}
-      />
+          <EvaluationBar
+            score={reviewedMove?.scoreAfter ?? analysis.latestScore}
+            result={game.result}
+            isFlipped={isFlipped}
+          />
 
-      <Chessboard
-        key={boardKey}
-        position={parsePiecePlacement(game.fen)}
-        legalMoves={game.legalMoves}
-        lastMove={game.lastMove}
-        lastMoveGrade={retry ? undefined : reviewedMove?.grade}
-        suggestedMove={
-          isReviewOpen && !retry && reviewedMove && isBadGrade(reviewedMove.grade)
-            ? reviewedMove.bestMove
-            : undefined
-        }
-        checkedKingSquare={game.checkedKingSquare}
-        isFlipped={isFlipped}
-        onMove={handleBoardMove}
-      />
+          <Chessboard
+            key={boardKey}
+            position={parsePiecePlacement(game.fen)}
+            legalMoves={game.legalMoves}
+            lastMove={game.lastMove}
+            lastMoveGrade={retry ? undefined : reviewedMove?.grade}
+            suggestedMove={
+              isReviewOpen && !retry && reviewedMove && isBadGrade(reviewedMove.grade)
+                ? reviewedMove.bestMove
+                : undefined
+            }
+            checkedKingSquare={game.checkedKingSquare}
+            isFlipped={isFlipped}
+            onMove={handleBoardMove}
+          />
 
-      <PlayerStrip
-        className="bottom-player"
-        color={bottomColor}
-        headers={game.tree.headers}
-        status={game.sideToMove === bottomColor ? game.statusText : undefined}
-      />
+          <PlayerStrip
+            className="bottom-player"
+            color={bottomColor}
+            headers={game.tree.headers}
+            status={game.sideToMove === bottomColor ? game.statusText : undefined}
+          />
+        </>
+      )}
 
       <div className="side-panel">
         <div className="tabs">
@@ -206,7 +236,7 @@ export default function App() {
 
         {/* The review explains the moves itself, so it only needs the engine in a
             side line. */}
-        {(!isReviewOpen || isInSideLine) && (
+        {!isPuzzleTabOpen && (!isReviewOpen || isInSideLine) && (
           <EnginePanel
             fen={game.fen}
             lines={analysis.lines}
@@ -275,18 +305,29 @@ export default function App() {
               )}
             </>
           )}
+
+          {isPuzzleTabOpen && (
+            <PuzzlePanel
+              puzzles={puzzles}
+              chesscom={chesscom}
+              onOpenGames={() => showTab('games')}
+              onAnalyze={analyzePuzzle}
+            />
+          )}
         </div>
 
-        <GameControls
-          isAtStart={game.isAtStart}
-          isAtEnd={game.isAtEnd}
-          onStart={goToStart}
-          onBack={goBack}
-          onForward={goForward}
-          onEnd={goToEnd}
-          onFlip={flipBoard}
-          onNewGame={withBoardReset(game.startNewGame)}
-        />
+        {!isPuzzleTabOpen && (
+          <GameControls
+            isAtStart={game.isAtStart}
+            isAtEnd={game.isAtEnd}
+            onStart={goToStart}
+            onBack={goBack}
+            onForward={goForward}
+            onEnd={goToEnd}
+            onFlip={flipBoard}
+            onNewGame={withBoardReset(game.startNewGame)}
+          />
+        )}
       </div>
     </main>
   )
